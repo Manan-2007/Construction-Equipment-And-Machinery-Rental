@@ -63,7 +63,7 @@ CHO §5 lists **"SQL Server Express Edition 2022, SQL Server Management Studio 2
 
 | Concept | Where it is demonstrated |
 |---|---|
-| ER modelling (entities, attributes, 1:1, 1:N, M:N, recursive, optional participation) | `diagrams/ER_Diagram.png/.pdf`, `docs/02_ER_MODEL_EXPLANATION.md` |
+| ER modelling (entities, attributes, 1:1, 1:N, M:N, recursive, optional participation) | `diagrams/ER_Diagram_Conceptual_Chen.png/.pdf` (Chen ER diagram), `diagrams/Relational_Schema_Diagram.png/.pdf`, `docs/02_ER_MODEL_EXPLANATION.md` |
 | M:N resolved by junction table | `booking_items` (bookings ↔ equipment_units) |
 | Recursive relationship / SELF JOIN | `staff.manager_id` → `staff`, query J6 |
 | 1 : 0..1 relationships | bookings–security_deposits, booking_items–equipment_returns |
@@ -85,16 +85,15 @@ CHO §5 lists **"SQL Server Express Edition 2022, SQL Server Management Studio 2
 
 ## 5. Topics kept optional (outside or at the edge of the syllabus)
 
-- **Window functions** (`RANK() OVER`): one optional query (B25), clearly labelled.
-- **CTE (`WITH`)**: used only inside `tests/verify_database.sql`, where the same interval list is needed twice. All teaching queries use derived tables instead.
-- **INTERSECT / EXCEPT**: these are in the syllabus (as INTERSECT/MINUS) but need MySQL **8.0.31+**. Each one has a commented equivalent for older versions.
+- **Window functions, CTEs (`WITH`) and `WITH ROLLUP`** are not used anywhere: they are outside the prescribed syllabus. Totals use `UNION ALL`, and repeated sub-results use derived tables.
+- **INTERSECT / MINUS** are written with their standard MySQL equivalents (`IN`, `NOT IN`, `NOT EXISTS`, `LEFT JOIN … IS NULL`), as the project guidelines ask, so they work on every MySQL version.
 - **Dynamic SQL (PREPARE/EXECUTE)**: used only by the test helper procedures, never in the business logic.
 - **NoSQL, RAID, query-processing internals**: mentioned in CHO objectives or "beyond syllabus"; not implemented, because they do not fit a relational rental system.
 - **Frontend application**: not built. Listed as a future enhancement.
 
 ## 6. Assumptions
 
-1. MySQL **8.0.16 or newer** is installed (CHECK constraints are only enforced from 8.0.16). INTERSECT/EXCEPT demos need 8.0.31+.
+1. MySQL **8.0.16 or newer** is installed (CHECK constraints are only enforced from 8.0.16). No feature newer than 8.0.16 is required.
 2. The evaluator runs the scripts in MySQL Workbench as a user that may create databases, routines and triggers (normally `root`).
 3. Rentals are charged **per day on inclusive dates**. Weekly/monthly tariffs, GST and fuel/operator charges are out of scope (see Limitations in the report).
 4. The business "today" is fixed at **2026-11-20** in `system_settings`, so the demo scenarios stay valid whenever the scripts are run.

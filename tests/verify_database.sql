@@ -114,47 +114,53 @@ UNION ALL SELECT 'bookings with no machines',
 
 -- ---------------------------------------------------------------------
 -- 4. No double booking / no maintenance clash
---    (CTE = WITH clause, MySQL 8.0+; used here because the same interval
---     list is needed twice in a self-join)
+--    Each check joins a derived table (subquery in FROM) with itself or
+--    with another derived table and counts overlapping date ranges.
 -- ---------------------------------------------------------------------
+SET @verify_today = (SELECT COALESCE(business_date, CURDATE()) FROM system_settings WHERE settings_id = 1);
+
 INSERT INTO tmp_verify (area, check_name, expected, actual, result)
-WITH bd AS (SELECT COALESCE(business_date, CURDATE()) AS today FROM system_settings WHERE settings_id = 1),
-iv AS (
-    SELECT bi.booking_item_id, bi.equipment_id, b.start_date AS s,
-           CASE WHEN r.return_id IS NOT NULL THEN r.return_date
-                WHEN b.booking_status = 'ACTIVE' THEN GREATEST(b.expected_return_date, bd.today)
-                ELSE b.expected_return_date END AS e
-    FROM booking_items bi
-    JOIN bookings b ON b.booking_id = bi.booking_id
-    LEFT JOIN equipment_returns r ON r.booking_item_id = bi.booking_item_id
-    CROSS JOIN bd
-    WHERE b.booking_status <> 'CANCELLED')
 SELECT 'conflicts', 'overlapping bookings of the same unit', '0', COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
-FROM iv a JOIN iv b2
+FROM (SELECT bi.booking_item_id, bi.equipment_id, b.start_date AS s,
+             CASE WHEN r.return_id IS NOT NULL THEN r.return_date
+                  WHEN b.booking_status = 'ACTIVE' THEN GREATEST(b.expected_return_date, @verify_today)
+                  ELSE b.expected_return_date END AS e
+      FROM booking_items bi
+      JOIN bookings b ON b.booking_id = bi.booking_id
+      LEFT JOIN equipment_returns r ON r.booking_item_id = bi.booking_item_id
+      WHERE b.booking_status <> 'CANCELLED') AS a
+JOIN (SELECT bi.booking_item_id, bi.equipment_id, b.start_date AS s,
+             CASE WHEN r.return_id IS NOT NULL THEN r.return_date
+                  WHEN b.booking_status = 'ACTIVE' THEN GREATEST(b.expected_return_date, @verify_today)
+                  ELSE b.expected_return_date END AS e
+      FROM booking_items bi
+      JOIN bookings b ON b.booking_id = bi.booking_id
+      LEFT JOIN equipment_returns r ON r.booking_item_id = bi.booking_item_id
+      WHERE b.booking_status <> 'CANCELLED') AS b2
   ON a.equipment_id = b2.equipment_id AND a.booking_item_id < b2.booking_item_id
  AND a.s <= b2.e AND b2.s <= a.e;
 
 INSERT INTO tmp_verify (area, check_name, expected, actual, result)
-WITH iv AS (
-    SELECT bi.equipment_id, b.start_date AS s, COALESCE(r.return_date, b.expected_return_date) AS e
-    FROM booking_items bi
-    JOIN bookings b ON b.booking_id = bi.booking_id
-    LEFT JOIN equipment_returns r ON r.booking_item_id = bi.booking_item_id
-    WHERE b.booking_status <> 'CANCELLED'),
-mv AS (
-    SELECT equipment_id, COALESCE(actual_start, scheduled_start) AS s,
-           CASE WHEN maintenance_status = 'COMPLETED' THEN actual_end ELSE scheduled_end END AS e
-    FROM maintenance_records WHERE maintenance_status <> 'CANCELLED')
 SELECT 'conflicts', 'maintenance overlapping a rental of the same unit', '0', COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
-FROM iv JOIN mv ON iv.equipment_id = mv.equipment_id AND iv.s <= mv.e AND mv.s <= iv.e;
+FROM (SELECT bi.equipment_id, b.start_date AS s, COALESCE(r.return_date, b.expected_return_date) AS e
+      FROM booking_items bi
+      JOIN bookings b ON b.booking_id = bi.booking_id
+      LEFT JOIN equipment_returns r ON r.booking_item_id = bi.booking_item_id
+      WHERE b.booking_status <> 'CANCELLED') AS iv
+JOIN (SELECT maintenance_id, equipment_id, COALESCE(actual_start, scheduled_start) AS s,
+             CASE WHEN maintenance_status = 'COMPLETED' THEN actual_end ELSE scheduled_end END AS e
+      FROM maintenance_records WHERE maintenance_status <> 'CANCELLED') AS mv
+  ON iv.equipment_id = mv.equipment_id AND iv.s <= mv.e AND mv.s <= iv.e;
 
 INSERT INTO tmp_verify (area, check_name, expected, actual, result)
-WITH mv AS (
-    SELECT maintenance_id, equipment_id, COALESCE(actual_start, scheduled_start) AS s,
-           CASE WHEN maintenance_status = 'COMPLETED' THEN actual_end ELSE scheduled_end END AS e
-    FROM maintenance_records WHERE maintenance_status <> 'CANCELLED')
 SELECT 'conflicts', 'overlapping maintenance jobs on the same unit', '0', COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
-FROM mv a JOIN mv b ON a.equipment_id = b.equipment_id AND a.maintenance_id < b.maintenance_id
+FROM (SELECT maintenance_id, equipment_id, COALESCE(actual_start, scheduled_start) AS s,
+             CASE WHEN maintenance_status = 'COMPLETED' THEN actual_end ELSE scheduled_end END AS e
+      FROM maintenance_records WHERE maintenance_status <> 'CANCELLED') AS a
+JOIN (SELECT maintenance_id, equipment_id, COALESCE(actual_start, scheduled_start) AS s,
+             CASE WHEN maintenance_status = 'COMPLETED' THEN actual_end ELSE scheduled_end END AS e
+      FROM maintenance_records WHERE maintenance_status <> 'CANCELLED') AS b
+  ON a.equipment_id = b.equipment_id AND a.maintenance_id < b.maintenance_id
  AND a.s <= b.e AND b.s <= a.e;
 
 INSERT INTO tmp_verify (area, check_name, expected, actual, result)

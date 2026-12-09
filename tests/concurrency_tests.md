@@ -84,7 +84,7 @@ Re-running `sql/00_master_setup.sql` also resets everything.
 
 ## Recorded results
 
-These tests were **actually executed** during development with `tests/concurrency_test.sh`, using real parallel `mysql` client sessions against a local MySQL server (version 9.7.1, InnoDB, default REPEATABLE READ). The output below is trimmed but not edited:
+These tests were **actually executed** during development with a small shell script (not part of the submitted project, which uses MySQL Workbench only), using real parallel `mysql` client sessions against a local MySQL server (version 9.7.1, InnoDB, default REPEATABLE READ). The output below is trimmed but not edited:
 
 ```
 === TEST C1

@@ -16,7 +16,7 @@
 | `tests/integrity_tests.sql` | ✅ 31 passed, 0 failed |
 | `tests/business_rule_tests.sql` | ✅ 68 passed, 0 failed (re-run: 68 / 68) |
 | `tests/financial_tests.sql` | ✅ 44 passed, 0 failed (re-run: 44 / 44) |
-| `tests/concurrency_test.sh` | ✅ C1: Session B started 14:57:11.85, waited for A's lock until A committed at 14:57:14.84, then got `BOOKING_CONFLICT`; C3: a booking for another unit took 8 ms while unit 8 was locked; C2: the stale-snapshot manual INSERT was rejected with `BOOKING_CONFLICT` |
+| concurrency tests C1–C3 (two parallel `mysql` sessions, see `concurrency_tests.md`) | ✅ C1: Session B started 14:57:11.85, waited for A's lock until A committed at 14:57:14.84, then got `BOOKING_CONFLICT`; C3: a booking for another unit took 8 ms while unit 8 was locked; C2: the stale-snapshot manual INSERT was rejected with `BOOKING_CONFLICT` |
 | `sql/09_transactions.sql` | ✅ exactly the 5 *EXPECTED ERROR* statements failed |
 | reset + `sql/10_demo_queries.sql` | ✅ exactly the 5 *EXPECTED ERROR* statements failed; late fee ₹16,500, deposit retained ₹16,500 / refunded ₹18,500, balance ₹0, overdue report 2 machines / ₹3,25,500 |
 | `tests/verify_database.sql` after every stage | ✅ 41 / 41 each time |
@@ -37,7 +37,7 @@ Not covered in Run 2: `sql/12_dcl_security.sql` (it creates server-wide users/ro
 | Client | `mysql` command-line client 9.7.1, with `sql_safe_updates = 1` forced on every session to imitate MySQL Workbench's default *Safe Updates* mode |
 | Not used | the team's own MySQL server (its root password was not available) and the MySQL Workbench GUI itself |
 
-> **Version note.** The project targets MySQL **8.0.16+**; every feature used exists in 8.0 (CHECK enforcement 8.0.16, `FOR SHARE` 8.0.1, `EXPLAIN ANALYZE` 8.0.18, INTERSECT/EXCEPT 8.0.31). Both runs used 9.7.1 because that is the version installed on the team's Mac. If the evaluation happens on a lab machine with an older 8.0, run `tests/verify_database.sql` there first (and use the commented fallbacks for INTERSECT/EXCEPT below 8.0.31).
+> **Version note.** The project targets MySQL **8.0.16+**; every feature used exists in 8.0 (CHECK enforcement 8.0.16, `FOR SHARE` 8.0.1, `EXPLAIN ANALYZE` 8.0.18; INTERSECT and MINUS are written with IN / NOT IN / NOT EXISTS, so no 8.0.31 feature is needed). Both runs used 9.7.1 because that is the version installed on the team's Mac. If the evaluation happens on a lab machine with an older 8.0, run `tests/verify_database.sql` there first.
 
 ## Sequence executed (fresh install → everything → reset)
 
@@ -54,7 +54,7 @@ Not covered in Run 2: `sql/12_dcl_security.sql` (it creates server-wide users/ro
 | 9 | `tests/business_rule_tests.sql` | ✅ **68 passed, 0 failed** |
 | 10 | `tests/financial_tests.sql` | ✅ **44 passed, 0 failed** |
 | 11 | `tests/verify_database.sql` (after tests: clean-up worked) | ✅ 41 / 41 |
-| 12 | `tests/concurrency_test.sh` (real parallel sessions) | ✅ C1, C2, C3 behaved as expected (details in `concurrency_tests.md`) |
+| 12 | concurrency tests C1–C3 (real parallel sessions) | ✅ C1, C2, C3 behaved as expected (details in `concurrency_tests.md`) |
 | 13 | `sql/09_transactions.sql` (all statements, errors allowed) | ✅ exactly the 5 marked *EXPECTED ERROR* statements failed, with the expected messages |
 | 14 | `tests/verify_database.sql` | ✅ 41 / 41 |
 | 15 | reset (`00_master_setup.sql`) + `sql/10_demo_queries.sql` | ✅ exactly the 5 marked *EXPECTED ERROR* statements failed; all other demo steps produced the documented values (late fee ₹16,500, deposit retained ₹16,500 / refunded ₹18,500, balance ₹0) |

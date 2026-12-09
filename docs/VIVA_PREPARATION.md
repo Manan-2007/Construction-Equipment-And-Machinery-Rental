@@ -129,10 +129,10 @@ EXISTS checks whether any row exists and stops at the first match. NOT IN return
 UNION removes duplicates (it needs a sort/dedup step). UNION ALL keeps all rows and is faster. U2 uses UNION ALL to build a money ledger.
 
 **39. Does MySQL support INTERSECT and MINUS?**
-INTERSECT and EXCEPT (the standard name for MINUS) exist from MySQL 8.0.31. Queries U3 and U4 use them, with IN / NOT EXISTS versions for older servers.
+MySQL does not have MINUS, and INTERSECT/EXCEPT only exist from 8.0.31, so the project uses the standard equivalents. INTERSECT: `WHERE x IN (SELECT x …)` or an INNER JOIN of the two results (U3). MINUS: `WHERE x NOT IN (SELECT x …)`, `NOT EXISTS`, or `LEFT JOIN … WHERE right.key IS NULL` (U4).
 
 **40. What does relational algebra have to do with SQL?**
-SQL is built on it. σ = WHERE, π = SELECT column list, ⋈ = JOIN, × = CROSS JOIN, ∪ / ∩ / − = UNION / INTERSECT / EXCEPT. For example, "machines never rented" is π_id(units) − π_id(booking_items).
+SQL is built on it. σ = WHERE, π = SELECT column list, ⋈ = JOIN, × = CROSS JOIN, ∪ / ∩ / − = UNION / INTERSECT (IN) / MINUS (NOT IN, NOT EXISTS). For example, "machines never rented" is π_id(units) − π_id(booking_items).
 
 ## F. Views, procedures, functions, triggers
 

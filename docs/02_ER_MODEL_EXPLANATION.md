@@ -1,6 +1,6 @@
 # 02 · ER Model Explanation
 
-Diagram: [`diagrams/ER_Diagram.png`](../diagrams/ER_Diagram.png) (also `.pdf` and `.svg`). Notation: **Crow's Foot**.
+Diagrams: conceptual ER diagram in **Chen notation** [`diagrams/ER_Diagram_Conceptual_Chen.png`](../diagrams/ER_Diagram_Conceptual_Chen.png), and the relational schema diagram in **Crow's Foot** notation [`diagrams/Relational_Schema_Diagram.png`](../diagrams/Relational_Schema_Diagram.png) (both also as `.pdf`). The Crow's Foot symbols are:
 
 | Symbol at a line end | Meaning |
 |---|---|

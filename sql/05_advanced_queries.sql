@@ -27,7 +27,7 @@ ORDER BY category_name, asset_tag;
 -- ---------------------------------------------------------------------
 -- B2. Equipment of one category, with counts by state
 -- Expected (Excavators): 6 units; summary 3 AVAILABLE, 2 ON_RENT, 1 IN_MAINTENANCE.
--- Concept : parameter via user variable; GROUP BY ... WITH ROLLUP gives a grand total.
+-- Concept : parameter via user variable; GROUP BY + a UNION ALL total row.
 -- ---------------------------------------------------------------------
 SET @category = 'Excavators';
 
@@ -35,10 +35,14 @@ SELECT asset_tag, manufacturer, model_name, current_state
 FROM vw_equipment_inventory
 WHERE category_name = @category;
 
-SELECT COALESCE(current_state, '** TOTAL **') AS state, COUNT(*) AS units
+SELECT current_state AS state, COUNT(*) AS units
 FROM vw_equipment_inventory
 WHERE category_name = @category
-GROUP BY current_state WITH ROLLUP;
+GROUP BY current_state
+UNION ALL
+SELECT '** TOTAL **', COUNT(*)
+FROM vw_equipment_inventory
+WHERE category_name = @category;
 
 -- ---------------------------------------------------------------------
 -- B3. Equipment available for EVERY day of a requested period (pure SQL)
@@ -160,19 +164,26 @@ WHERE b.booking_status = 'ACTIVE'
 -- ---------------------------------------------------------------------
 -- B9. Rental bill for one booking, line by line with a total row
 -- Expected (booking 17): 3 lines (14,000 + 5,500 + 7,500) x 20 days, total Rs 5,40,000.
--- Concept : GROUP BY ... WITH ROLLUP produces a subtotal/grand-total row (NULL key).
+-- Concept : one row per machine (GROUP BY) plus a total row appended with UNION ALL.
 -- ---------------------------------------------------------------------
 SET @booking_id = 17;
 
-SELECT COALESCE(u.asset_tag, '** BOOKING TOTAL **')                     AS machine,
-       SUM(bi.agreed_daily_rate)                                         AS daily_rate,
-       MAX(DATEDIFF(b.expected_return_date, b.start_date) + 1)           AS days,
-       SUM(bi.agreed_daily_rate * (DATEDIFF(b.expected_return_date, b.start_date) + 1)) AS line_total
+SELECT u.asset_tag                                                      AS machine,
+       bi.agreed_daily_rate                                             AS daily_rate,
+       DATEDIFF(b.expected_return_date, b.start_date) + 1               AS days,
+       bi.agreed_daily_rate * (DATEDIFF(b.expected_return_date, b.start_date) + 1) AS line_total
 FROM booking_items bi
 JOIN bookings b        ON b.booking_id   = bi.booking_id
 JOIN equipment_units u ON u.equipment_id = bi.equipment_id
 WHERE bi.booking_id = @booking_id
-GROUP BY u.asset_tag WITH ROLLUP;
+UNION ALL
+SELECT '** BOOKING TOTAL **',
+       SUM(bi.agreed_daily_rate),
+       MAX(DATEDIFF(b.expected_return_date, b.start_date) + 1),
+       SUM(bi.agreed_daily_rate * (DATEDIFF(b.expected_return_date, b.start_date) + 1))
+FROM booking_items bi
+JOIN bookings b ON b.booking_id = bi.booking_id
+WHERE bi.booking_id = @booking_id;
 
 SELECT fn_booking_rental_charge(@booking_id) AS rental_charge_via_function;   -- same total, via stored function
 
@@ -242,14 +253,16 @@ SELECT * FROM vw_pending_deposit_refunds;
 -- ---------------------------------------------------------------------
 -- B15. Maintenance spending by type and month
 -- Expected: CORRECTIVE costs most (Rs 89,500 over 3 jobs); grand total Rs 1,59,000.
--- Concept : GROUP BY two columns + WITH ROLLUP; DATE_FORMAT for the month.
+-- Concept : GROUP BY + UNION ALL total row; GROUP BY on DATE_FORMAT for the month.
 -- ---------------------------------------------------------------------
-SELECT COALESCE(maintenance_type, '** ALL TYPES **') AS maintenance_type,
-       COUNT(*)                                      AS jobs,
-       SUM(maintenance_cost)                         AS total_cost
+SELECT maintenance_type, COUNT(*) AS jobs, SUM(maintenance_cost) AS total_cost
 FROM maintenance_records
 WHERE maintenance_status = 'COMPLETED'
-GROUP BY maintenance_type WITH ROLLUP;
+GROUP BY maintenance_type
+UNION ALL
+SELECT '** ALL TYPES **', COUNT(*), SUM(maintenance_cost)
+FROM maintenance_records
+WHERE maintenance_status = 'COMPLETED';
 
 SELECT DATE_FORMAT(actual_end, '%Y-%m') AS month, SUM(maintenance_cost) AS cost
 FROM maintenance_records
@@ -402,12 +415,15 @@ GROUP BY d.depot_id, d.depot_name
 ORDER BY units DESC;
 
 -- ---------------------------------------------------------------------
--- B25. (Beyond syllabus, optional) Rank machines by revenue inside each category
--- Concept : window function RANK() OVER (PARTITION BY ... ORDER BY ...), MySQL 8.0+.
---           Shown only as an extension; every report above uses syllabus SQL.
+-- B25. Top-earning machine in each category
+-- Expected: 11 rows (one per category that has earned revenue), e.g.
+--           Bulldozers CER-DOZ-001 Rs 7,70,000; Excavators CER-EXC-004 Rs 4,48,500.
+-- Concept : correlated subquery with MAX per group ("top 1 per group").
 -- ---------------------------------------------------------------------
-SELECT category_name, asset_tag, total_revenue,
-       RANK() OVER (PARTITION BY category_name ORDER BY total_revenue DESC) AS rank_in_category
-FROM vw_equipment_revenue
-WHERE total_revenue > 0
-ORDER BY category_name, rank_in_category;
+SELECT r.category_name, r.asset_tag, r.machine, r.total_revenue
+FROM vw_equipment_revenue r
+WHERE r.total_revenue > 0
+  AND r.total_revenue = (SELECT MAX(r2.total_revenue)
+                         FROM vw_equipment_revenue r2
+                         WHERE r2.category_name = r.category_name)
+ORDER BY r.total_revenue DESC;

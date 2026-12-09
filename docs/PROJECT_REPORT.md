@@ -131,7 +131,7 @@ A MySQL database, `construction_rental_db`, accessed through MySQL Workbench. Bu
 
 ## 13. ER model
 
-![ER Diagram](../diagrams/ER_Diagram.png)
+![ER Diagram](../diagrams/ER_Diagram_Conceptual_Chen.png)
 
 The diagram uses Crow's Foot notation. Key relationships: CUSTOMER 1:N BOOKING; BOOKING M:N EQUIPMENT_UNIT resolved by BOOKING_ITEM; BOOKING 1:0..1 SECURITY_DEPOSIT; BOOKING 1:N PAYMENT; BOOKING_ITEM 1:0..1 EQUIPMENT_RETURN; EQUIPMENT_UNIT 1:N MAINTENANCE_RECORD; STAFF recursive 1:N (manager). The full explanation, including the design alternatives that were rejected, is in [`02_ER_MODEL_EXPLANATION.md`](02_ER_MODEL_EXPLANATION.md).
 
@@ -185,7 +185,7 @@ Starting from the old paper rental slip (UNF, with repeating groups of machines 
 | `01_create_database.sql` | DDL: database, tables, constraints, indexes | 14 tables |
 | `02_seed_data.sql` | DML: realistic data covering 15 scenarios | 284 rows |
 | `03_basic_queries.sql` | SELECT, WHERE, ORDER BY, DISTINCT, LIMIT, LIKE, IN, BETWEEN, IS NULL, aggregates, GROUP BY/HAVING, INSERT/UPDATE/DELETE (rolled back) | 22 items |
-| `04_joins_and_subqueries.sql` | INNER, LEFT, RIGHT, SELF, CROSS, FULL-OUTER emulation; scalar, IN, NOT IN, EXISTS, NOT EXISTS, correlated, derived-table, ALL subqueries; UNION, UNION ALL, INTERSECT, EXCEPT | 24 queries |
+| `04_joins_and_subqueries.sql` | INNER, LEFT, RIGHT, SELF, CROSS, FULL-OUTER emulation; scalar, IN, NOT IN, EXISTS, NOT EXISTS, correlated, derived-table, ALL subqueries; UNION, UNION ALL, INTERSECT and MINUS equivalents (IN / NOT IN / NOT EXISTS / LEFT JOIN … IS NULL) | 24 queries |
 | `05_advanced_queries.sql` | 20 required business reports + 5 analytical (utilisation, receivables, trends …) | 25 queries |
 | `11_indexing_and_explain.sql` | index catalogue, EXPLAIN, EXPLAIN ANALYZE | 9 sections |
 | `12_dcl_security.sql` | roles, GRANT, REVOKE (optional) | 4 roles |
@@ -252,7 +252,7 @@ Realistic, fictional Indian data. Fifteen scenarios are mapped to specific booki
 
 **Fleet state today (`SELECT current_state, COUNT(*) FROM vw_equipment_inventory GROUP BY current_state`):** AVAILABLE 20, ON_RENT 8, IN_MAINTENANCE 2, RESERVED 1, RETIRED 1.
 
-**Rental bill with ROLLUP (B9, booking 17):**
+**Rental bill with a UNION ALL total row (B9, booking 17):**
 
 | machine | daily_rate | days | line_total |
 |---|---|---|---|

@@ -3,7 +3,7 @@
 --  Purpose: JOINs (inner, left, right, self, cross, full-outer emulation),
 --           subqueries (scalar, IN, EXISTS, NOT EXISTS, correlated,
 --           derived tables, ANY/ALL) and set operations
---           (UNION, UNION ALL, INTERSECT, EXCEPT)
+--           (UNION, UNION ALL, and the MySQL equivalents of INTERSECT and MINUS)
 --  Read-only: this file never changes data.
 --  Syllabus: Lectures 10-12 (relational algebra), 20-24, Labs 6 & 9
 -- =====================================================================
@@ -371,35 +371,60 @@ FROM security_deposits WHERE booking_id = 4 AND refunded_amount > 0
 ORDER BY txn_date, entry;
 
 -- ---------------------------------------------------------------------
--- U3. Machines that were rented in 2026 AND also maintained in 2026
--- Purpose : Rows common to both queries.
+-- U3. INTERSECT equivalent: machines rented in 2026 AND maintained in 2026
+-- Purpose : Rows common to two queries.   RA: R n S
 -- Expected: 9 units - ids 3, 6, 11, 12, 16, 18, 19, 24, 25.
--- Concept : INTERSECT (supported from MySQL 8.0.31).   RA: R n S
---           Older MySQL: rewrite with IN / EXISTS (shown in the comment).
+-- Concept : MySQL (before 8.0.31) has no INTERSECT, so the course shows the
+--           standard equivalents. Both versions below give the same 9 rows.
 -- ---------------------------------------------------------------------
-SELECT bi.equipment_id
-FROM booking_items bi JOIN bookings b ON b.booking_id = bi.booking_id
+-- U3a. INTERSECT written with IN (subquery)
+SELECT DISTINCT bi.equipment_id
+FROM booking_items bi
+JOIN bookings b ON b.booking_id = bi.booking_id
 WHERE YEAR(b.start_date) = 2026 AND b.booking_status <> 'CANCELLED'
-INTERSECT
-SELECT equipment_id
-FROM maintenance_records
-WHERE YEAR(scheduled_start) = 2026 AND maintenance_status <> 'CANCELLED'
-ORDER BY equipment_id;
--- Pre-8.0.31 equivalent:
--- SELECT DISTINCT bi.equipment_id FROM booking_items bi JOIN bookings b ON b.booking_id = bi.booking_id
--- WHERE YEAR(b.start_date) = 2026 AND b.booking_status <> 'CANCELLED'
---   AND bi.equipment_id IN (SELECT equipment_id FROM maintenance_records
---                           WHERE YEAR(scheduled_start) = 2026 AND maintenance_status <> 'CANCELLED');
+  AND bi.equipment_id IN (SELECT mr.equipment_id
+                          FROM maintenance_records mr
+                          WHERE YEAR(mr.scheduled_start) = 2026
+                            AND mr.maintenance_status <> 'CANCELLED')
+ORDER BY bi.equipment_id;
+
+-- U3b. INTERSECT written with INNER JOIN of the two result sets
+SELECT r.equipment_id
+FROM (SELECT DISTINCT bi.equipment_id
+      FROM booking_items bi JOIN bookings b ON b.booking_id = bi.booking_id
+      WHERE YEAR(b.start_date) = 2026 AND b.booking_status <> 'CANCELLED') AS r
+INNER JOIN
+     (SELECT DISTINCT equipment_id
+      FROM maintenance_records
+      WHERE YEAR(scheduled_start) = 2026 AND maintenance_status <> 'CANCELLED') AS m
+     ON m.equipment_id = r.equipment_id
+ORDER BY r.equipment_id;
 
 -- ---------------------------------------------------------------------
--- U4. Active machines that have never been booked
--- Purpose : Rows of the first query that are not in the second.
--- Expected: 5 units: 5, 13, 21, 28, 32 (unit 30 is retired so it is excluded).
--- Concept : EXCEPT = relational-algebra difference R - S (MySQL 8.0.31+;
---           the syllabus calls it MINUS, the Oracle name). J4 and S6 show the
---           LEFT JOIN / NOT EXISTS way that works in every MySQL version.
+-- U4. MINUS equivalent: active machines that have never been booked
+-- Purpose : Rows of the first query that are not in the second.   RA: R - S
+-- Expected: 5 units - ids 5, 13, 21, 28, 32 (unit 30 is retired, so excluded).
+-- Concept : MINUS (Oracle) / EXCEPT (SQL standard) written in MySQL with
+--           NOT IN, NOT EXISTS or LEFT JOIN ... IS NULL. All three agree.
 -- ---------------------------------------------------------------------
-SELECT equipment_id FROM equipment_units WHERE lifecycle_status = 'ACTIVE'
-EXCEPT
-SELECT equipment_id FROM booking_items
+-- U4a. MINUS written with NOT IN
+SELECT equipment_id
+FROM equipment_units
+WHERE lifecycle_status = 'ACTIVE'
+  AND equipment_id NOT IN (SELECT equipment_id FROM booking_items)
 ORDER BY equipment_id;
+
+-- U4b. MINUS written with NOT EXISTS (safe even if the subquery could return NULL)
+SELECT u.equipment_id
+FROM equipment_units u
+WHERE u.lifecycle_status = 'ACTIVE'
+  AND NOT EXISTS (SELECT 1 FROM booking_items bi WHERE bi.equipment_id = u.equipment_id)
+ORDER BY u.equipment_id;
+
+-- U4c. MINUS written with LEFT JOIN ... IS NULL
+SELECT u.equipment_id
+FROM equipment_units u
+LEFT JOIN booking_items bi ON bi.equipment_id = u.equipment_id
+WHERE u.lifecycle_status = 'ACTIVE'
+  AND bi.booking_item_id IS NULL
+ORDER BY u.equipment_id;

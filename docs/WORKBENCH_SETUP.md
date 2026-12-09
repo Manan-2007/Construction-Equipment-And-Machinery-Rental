@@ -1,6 +1,6 @@
 # MySQL Workbench Setup Guide (macOS)
 
-For students with basic Workbench experience. You need **MySQL Server 8.0.16 or newer** (8.0.31+ for the INTERSECT/EXCEPT demos) and **MySQL Workbench 8.0**.
+For students with basic Workbench experience. You need **MySQL Server 8.0.16 or newer** and **MySQL Workbench 8.0** (the team used MySQL 9.7.1 with Workbench on macOS).
 
 ---
 
@@ -65,7 +65,7 @@ SELECT table_name, constraint_name, referenced_table_name, delete_rule, update_r
 FROM information_schema.referential_constraints
 WHERE constraint_schema = 'construction_rental_db';
 ```
-- For a picture, see §11 (EER diagram) or `diagrams/ER_Diagram.png`.
+- For a picture, see §11 (EER diagram), `diagrams/ER_Diagram_Conceptual_Chen.png` (ER diagram) or `diagrams/Relational_Schema_Diagram.png`.
 
 ## 8. Execute stored procedures
 Type and run (Cmd + Enter executes the statement under the cursor):
@@ -132,7 +132,6 @@ To restore: **Server → Data Import → Import from Self-Contained File**.
 | `Error Code: 1644. …` with our message | a **business rule** refused the operation (e.g. double booking) | expected behaviour. Read the message |
 | `Error Code: 3819. Check constraint '…' is violated` | data breaks a CHECK constraint | expected for invalid data |
 | `Error Code: 1451 / 1452` | foreign key protects history / parent row missing | expected; deactivate instead of delete |
-| `Error Code: 1064` near `INTERSECT` / `EXCEPT` | MySQL older than 8.0.31 | use the commented alternative below each query |
 | `Error Code: 1419 … SUPER privilege and binary logging is enabled` | creating functions/triggers as a non-root user | run setup as `root`, or as root: `SET GLOBAL log_bin_trust_function_creators = 1;` |
 | `Error Code: 2013. Lost connection to MySQL server during query` | long script hit the read timeout | Workbench **Settings → SQL Editor → DBMS connection read timeout** → 600 s, reconnect |
 | `Error Code: 1205. Lock wait timeout exceeded` | another tab holds a lock (e.g. an unfinished concurrency test) | finish that tab with `COMMIT;` or `ROLLBACK;` |

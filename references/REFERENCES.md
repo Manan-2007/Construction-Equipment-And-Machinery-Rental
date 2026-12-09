@@ -20,7 +20,7 @@
 13. Deadlocks in InnoDB: `innodb-deadlocks.html`.
 14. Stored programs, DECLARE … HANDLER, SIGNAL/RESIGNAL, cursors: `stored-programs-views.html`, `declare-handler.html`, `signal.html`, `cursors.html`.
 15. Restrictions on stored programs (trigger cannot modify/lock the invoking table, error 1442): `stored-program-restrictions.html`.
-16. INTERSECT and EXCEPT (8.0.31+): `intersect.html`, `except.html`.
+16. Set operations (UNION; INTERSECT and EXCEPT from 8.0.31, which the project replaces with IN / NOT IN / NOT EXISTS equivalents): `union.html`, `set-operations.html`.
 17. EXPLAIN output format and EXPLAIN ANALYZE: `explain-output.html`, `explain.html`.
 18. Roles, GRANT, REVOKE: `roles.html`, `grant.html`, `revoke.html`.
 19. MySQL Workbench Manual, Reverse Engineering and Data Export: `dev.mysql.com/doc/workbench/en/`.

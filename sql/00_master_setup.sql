@@ -89,12 +89,9 @@ CREATE TABLE staff (
     CONSTRAINT uq_staff_phone UNIQUE (phone),
     CONSTRAINT uq_staff_email UNIQUE (email),
     CONSTRAINT chk_staff_phone CHECK (phone REGEXP '^\\+91[6-9][0-9]{9}$'),
-    CONSTRAINT chk_staff_email CHECK (email LIKE '%_@_%._%'),
-    -- Note: "manager_id <> staff_id" cannot be a CHECK here because MySQL forbids
-    -- CHECK constraints on columns used by an ON DELETE SET NULL foreign key (error 3823).
-    CONSTRAINT fk_staff_manager FOREIGN KEY (manager_id)
-        REFERENCES staff (staff_id)
-        ON DELETE SET NULL ON UPDATE CASCADE
+    CONSTRAINT chk_staff_email CHECK (email LIKE '%_@_%._%')
+    -- the self-referencing FK (manager_id -> staff_id) is added later with
+    -- ALTER TABLE, see the "ALTER TABLE" section at the end of this file.
 ) ENGINE = InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -113,7 +110,7 @@ CREATE TABLE customers (
     city               VARCHAR(60)  NOT NULL,
     state              VARCHAR(60)  NOT NULL,
     pincode            CHAR(6)      NOT NULL,
-    registration_date  DATE         NOT NULL,
+    registration_date  DATE         NOT NULL DEFAULT (CURRENT_DATE),
     is_active          BOOLEAN      NOT NULL DEFAULT TRUE,
     CONSTRAINT pk_customers PRIMARY KEY (customer_id),
     CONSTRAINT uq_customers_phone UNIQUE (phone),
@@ -400,10 +397,8 @@ CREATE TABLE maintenance_records (
         ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT fk_maint_technician FOREIGN KEY (technician_staff_id)
         REFERENCES staff (staff_id)
-        ON DELETE SET NULL ON UPDATE CASCADE,
-    CONSTRAINT fk_maint_return FOREIGN KEY (related_return_id)
-        REFERENCES equipment_returns (return_id)
-        ON DELETE RESTRICT ON UPDATE CASCADE
+        ON DELETE SET NULL ON UPDATE CASCADE
+    -- fk_maint_return (related_return_id -> equipment_returns) is added with ALTER TABLE below
 ) ENGINE = InnoDB;
 
 CREATE INDEX idx_maint_unit_status ON maintenance_records (equipment_id, maintenance_status, scheduled_start);
@@ -424,6 +419,25 @@ CREATE TABLE booking_status_log (
         REFERENCES bookings (booking_id)
         ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE = InnoDB;
+
+-- ---------------------------------------------------------------------
+-- ALTER TABLE: constraints added after the tables exist
+--   * A self-referencing FK is easiest to add once the table is created.
+--   * Adding constraints with ALTER TABLE is also how a live schema is
+--     changed later without re-creating tables (DDL: ALTER).
+--   * Note: "manager_id <> staff_id" cannot be a CHECK constraint because
+--     MySQL forbids CHECK constraints on columns used by an
+--     ON DELETE SET NULL foreign key (error 3823).
+-- ---------------------------------------------------------------------
+ALTER TABLE staff
+    ADD CONSTRAINT fk_staff_manager FOREIGN KEY (manager_id)
+        REFERENCES staff (staff_id)
+        ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE maintenance_records
+    ADD CONSTRAINT fk_maint_return FOREIGN KEY (related_return_id)
+        REFERENCES equipment_returns (return_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- Quick confirmation
 SELECT table_name AS created_table
