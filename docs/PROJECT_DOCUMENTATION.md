@@ -2,9 +2,9 @@
 
 Database Management System (24CSE0209), Semester-III (Batch-2025), Chitkara University
 
-Supervised by: Dr. Niharika Thakur
+Supervised by: Mr. Pankaj, Mrs. Niharika
 
-Submitted by: Arshpreet Kaur (2510992817), Manan Kochhar (2510993803), Atharv Bains (2510993832)
+Submitted by: Manan Kochhar (2510993803), Atharv Bains (2510993832), Arshpreet Kaur (2510992817), Group 3G3
 
 This Markdown file is the source text of `submission/01_Project_Documentation.pdf`.
 
@@ -68,19 +68,19 @@ Scope and Safety. This is an academic database project. All customer and staff d
 
 ## 2.1 Business Rules
 
-- A category contains many models, and a model has many physical machines; every machine belongs to exactly one model and is parked at exactly one depot.
-- Rental periods are inclusive: 10 to 12 November is 3 rental days (DATEDIFF(end, start) + 1).
-- Two periods overlap if start1 <= end2 and start2 <= end1. A machine returned on day d can be rented again from day d + 1.
-- A machine cannot be part of two overlapping live bookings, and it cannot be booked while it is in maintenance or retired.
-- A booking with several machines is all or nothing: if one machine is not free, no part of the booking is saved.
-- A booking moves RESERVED → ACTIVE → COMPLETED, or RESERVED → CANCELLED; no other change is allowed, and the customer and dates of a booking cannot be changed afterwards.
-- Machines are handed over (ACTIVE) only during the booked period and only after the security deposit has been collected. Government customers pay no deposit.
-- The rental charge is the sum of the agreed daily rates × rental days; an early return is still billed for the booked period. The late fee is late days × agreed daily rate × 1.5.
-- Payments can never exceed the total charges of a booking.
-- A deposit can be settled only after all machines are back; the part needed for unpaid charges is retained and the rest is refunded.
-- Only a technician can be assigned to a maintenance job, and maintenance blocks bookings for its whole window.
-- History is never deleted: customers, machines, bookings and payments that have history cannot be deleted (customers are deactivated and machines retired instead).
-- Every change of a booking's status is recorded with the time and the database user who made it.
+1. A category contains many models, and a model has many physical machines; every machine belongs to exactly one model and is parked at exactly one depot.
+2. Rental periods are inclusive: 10 to 12 November is 3 rental days (DATEDIFF(end, start) + 1).
+3. Two periods overlap if start1 <= end2 and start2 <= end1. A machine returned on day d can be rented again from day d + 1.
+4. A machine cannot be part of two overlapping live bookings, and it cannot be booked while it is in maintenance or retired.
+5. A multi-machine booking is all or nothing: if one machine is not free, nothing is saved.
+6. A booking moves RESERVED → ACTIVE → COMPLETED, or RESERVED → CANCELLED; no other change is allowed, and the customer and dates of a booking cannot be changed afterwards.
+7. Machines are handed over (ACTIVE) only during the booked period and only after the security deposit has been collected. Government customers pay no deposit.
+8. The rental charge is the sum of the agreed daily rates × rental days; an early return is still billed for the booked period. The late fee is late days × agreed daily rate × 1.5.
+9. Payments can never exceed the total charges of a booking.
+10. A deposit can be settled only after all machines are back; the part needed for unpaid charges is retained and the rest is refunded.
+11. Maintenance is done only by technicians and blocks bookings for its whole window.
+12. History is never deleted: customers, machines, bookings and payments that have history cannot be deleted (customers are deactivated and machines retired instead).
+13. Every change of a booking's status is recorded with the time and the database user who made it.
 
 | Requirement | Rule | Constraint used |
 |---|---|---|
@@ -93,12 +93,12 @@ Scope and Safety. This is an academic database project. All customer and staff d
 | Valid ranges | daily_rate, amount, purchase_cost > 0; deposits, charges and costs >= 0 | CHECK |
 | Valid periods | expected_return_date >= start_date >= booking_date; scheduled_end >= scheduled_start | CHECK |
 | Consistent states | deposit status matches the amounts; maintenance status matches the actual dates; a cancellation needs a date and a reason; RETIRED needs retired_date | CHECK (34 in total) |
-| Default values | registration_date = today, is_active = TRUE, booking_status = 'RESERVED', deposit_status = 'PENDING', maintenance_status = 'SCHEDULED', amounts = 0.00, condition = 'GOOD' | DEFAULT |
+| Default values | registration_date = today, is_active = TRUE, statuses start as RESERVED, PENDING or SCHEDULED, amounts = 0.00 | DEFAULT |
 | Business validation | No overlapping bookings, deposit before hand-over, no overpayment, valid status changes, technician only | Triggers and procedures with SIGNAL |
 
 *Table 3: Data validation and integrity requirements*
 
-Rules enforced by constraints and triggers hold for every statement, whether it comes from a procedure or is typed directly in Workbench. Rules that describe a whole process are enforced by stored procedures that run as one transaction. The rule numbers below follow the order of the business rules listed above.
+Constraints and triggers hold for every statement, even SQL typed directly in Workbench; whole processes run as stored procedures in one transaction. Table 4 shows where each numbered rule is enforced.
 
 | Rule | Enforced by | Level |
 |---|---|---|
@@ -118,11 +118,11 @@ Rules enforced by constraints and triggers hold for every statement, whether it 
 
 ## 2.2 ER Diagram
 
-Figure 1 is the complete ER diagram of the database in Chen notation, printed on its own landscape page so that every entity, relationship and attribute can be read on screen. Rectangles are entities, diamonds are relationships and ellipses are attributes; key attributes are underlined, derived attributes (rental_days, current_state) have dashed ellipses, and the composite attribute address branches into its four parts. BOOKING_ITEM is an associative entity (a rectangle around a diamond) that resolves the M:N relationship *rents* between BOOKING and EQUIPMENT_UNIT. Double lines show total participation, and 1, N and M mark the cardinality ratios. The same design at table level, with data types and keys, is Figure 5 in Section 3.2.
-
 ![Figure 1](../diagrams/ER_Diagram_Conceptual_Chen.png)
 
 *Figure 1: ER diagram of the construction_rental_db database (Chen notation). Notation: rectangle = entity, diamond = relationship, ellipse = attribute (underlined = key, dashed = derived), rectangle with diamond = associative entity, double line = total participation, 1 / N / M = cardinality.*
+
+Figure 1 is the complete ER diagram of the database in Chen notation, printed on its own landscape page so that every entity, relationship and attribute can be read on screen. In it, rectangles are entities, diamonds are relationships and ellipses are attributes; key attributes are underlined, derived attributes (rental_days, current_state) have dashed ellipses, and the composite attribute address branches into its four parts. BOOKING_ITEM is an associative entity (a rectangle around a diamond) that resolves the M:N relationship *rents* between BOOKING and EQUIPMENT_UNIT. Double lines show total participation, and 1, N and M mark the cardinality ratios. The same design at table level, with data types and keys, is Figure 5 in Section 3.2.
 
 ## 2.3 Entities and Relationships
 
@@ -420,10 +420,6 @@ Primary keys are underlined in the diagrams and marked PK here; foreign keys are
 
 **Consistency check.** The ER diagram, the relational schema, the data dictionary below and the database itself describe the same 14 tables, 112 columns and 16 foreign keys. The data dictionary was generated from the installed database (information_schema), and Use Case 3 shows the constraint counts read from the live database.
 
-![Figure 5](../diagrams/Relational_Schema_Diagram.png)
-
-*Figure 5: Relational schema diagram of all 14 tables (Crow's Foot notation): every column with its data type, primary keys (PK), foreign keys (FK), unique keys (UQ) and the minimum and maximum cardinality at both ends of every relationship.*
-
 ### Primary Keys and Foreign Keys
 
 Every table uses a short integer surrogate primary key generated by AUTO_INCREMENT (system_settings uses the fixed key 1). Natural candidate keys are kept as UNIQUE constraints, for example phone and email in customers, asset_tag and serial_number in equipment_units, (manufacturer, model_name) in equipment_models and (booking_id, equipment_id) in booking_items. The 16 foreign keys are listed below; their referential actions protect history (RESTRICT), clear optional "who did it" links (SET NULL) and keep references correct if a key value ever changes (CASCADE on update).
@@ -448,6 +444,10 @@ Every table uses a short integer surrogate primary key generated by AUTO_INCREME
 | booking_status_log | booking_id | bookings | RESTRICT | CASCADE |
 
 *Table 15: The 16 foreign keys and their referential actions*
+
+![Figure 5](../diagrams/Relational_Schema_Diagram.png)
+
+*Figure 5: Relational schema diagram of all 14 tables (Crow's Foot notation): every column with its data type, primary keys (PK), foreign keys (FK), unique keys (UQ) and the minimum and maximum cardinality at both ends of every relationship.*
 
 ### Data Dictionary
 
@@ -475,10 +475,10 @@ The data dictionary below gives a separate table for each of the 14 tables of co
 ### system_settings
 | Column | Data Type | Key / Constraint | Description |
 |---|---|---|---|
-| settings_id | TINYINT | PK; NOT NULL; DEFAULT 1; CHECK chk_settings_single_row | Always 1 (CHECK) - guarantees a single configuration row |
+| settings_id | TINYINT | PK; NOT NULL; DEFAULT 1; CHECK | Always 1 (CHECK) - guarantees a single configuration row |
 | business_date | DATE | NULL allowed | Business 'today' (2026-11-20 in the demo); NULL = use the real CURDATE() |
-| late_fee_multiplier | DECIMAL(4,2) | NOT NULL; DEFAULT 1.50; CHECK chk_settings_multiplier | Late fee per late day = agreed daily rate x this multiplier (1.50) |
-| max_rental_days | SMALLINT | NOT NULL; DEFAULT 180; CHECK chk_settings_max_days | Longest booking allowed, in days (180) |
+| late_fee_multiplier | DECIMAL(4,2) | NOT NULL; DEFAULT 1.50; CHECK | Late fee per late day = agreed daily rate x this multiplier (1.50) |
+| max_rental_days | SMALLINT | NOT NULL; DEFAULT 180; CHECK | Longest booking allowed, in days (180) |
 
 *Table 17: Data dictionary of the system_settings table*
 
@@ -486,10 +486,10 @@ The data dictionary below gives a separate table for each of the 14 tables of co
 | Column | Data Type | Key / Constraint | Description |
 |---|---|---|---|
 | depot_id | INT | PK; NOT NULL; AUTO_INCREMENT | Surrogate key of the yard |
-| depot_name | VARCHAR(60) | NOT NULL; UNIQUE (uq_depots_name) | Unique yard name |
+| depot_name | VARCHAR(60) | NOT NULL; UNIQUE | Unique yard name |
 | city | VARCHAR(60) | NOT NULL | City of the yard |
 | state | VARCHAR(60) | NOT NULL | State of the yard |
-| phone | VARCHAR(13) | NOT NULL; CHECK chk_depots_phone | Yard contact number, format +91XXXXXXXXXX |
+| phone | VARCHAR(13) | NOT NULL; CHECK | Yard contact number, format +91XXXXXXXXXX |
 
 *Table 18: Data dictionary of the depots table*
 
@@ -498,9 +498,9 @@ The data dictionary below gives a separate table for each of the 14 tables of co
 |---|---|---|---|
 | staff_id | INT | PK; NOT NULL; AUTO_INCREMENT | Surrogate key of the employee |
 | full_name | VARCHAR(100) | NOT NULL | Employee name |
-| staff_role | ENUM('MANAGER','RENTAL_AGENT','TECHNICIAN','ACCOUNTANT') | NOT NULL | MANAGER, RENTAL_AGENT, TECHNICIAN or ACCOUNTANT - drives business permissions |
-| phone | VARCHAR(13) | NOT NULL; UNIQUE (uq_staff_phone); CHECK chk_staff_phone | Unique mobile number |
-| email | VARCHAR(100) | NOT NULL; UNIQUE (uq_staff_email); CHECK chk_staff_email | Unique work e-mail |
+| staff_role | ENUM('MANAGER', 'RENTAL_AGENT', 'TECHNICIAN', 'ACCOUNTANT') | NOT NULL | MANAGER, RENTAL_AGENT, TECHNICIAN or ACCOUNTANT - drives business permissions |
+| phone | VARCHAR(13) | NOT NULL; UNIQUE; CHECK | Unique mobile number |
+| email | VARCHAR(100) | NOT NULL; UNIQUE; CHECK | Unique work e-mail |
 | hire_date | DATE | NOT NULL | Date of joining |
 | manager_id | INT | FK → staff.staff_id; NULL allowed | Staff member this person reports to (NULL for the top manager); SET NULL if the manager row is deleted |
 | is_active | TINYINT(1) | NOT NULL; DEFAULT 1 | FALSE = left the company; kept for history instead of deleting |
@@ -511,15 +511,15 @@ The data dictionary below gives a separate table for each of the 14 tables of co
 | Column | Data Type | Key / Constraint | Description |
 |---|---|---|---|
 | customer_id | INT | PK; NOT NULL; AUTO_INCREMENT | Surrogate key of the customer |
-| customer_type | ENUM('INDIVIDUAL','COMPANY','GOVERNMENT') | NOT NULL; CHECK chk_customers_org | INDIVIDUAL, COMPANY or GOVERNMENT (government customers pay no deposit) |
+| customer_type | ENUM('INDIVIDUAL', 'COMPANY', 'GOVERNMENT') | NOT NULL; CHECK | INDIVIDUAL, COMPANY or GOVERNMENT (government customers pay no deposit) |
 | full_name | VARCHAR(100) | NOT NULL | Person's name, or contact person for an organisation |
-| organisation_name | VARCHAR(150) | NULL allowed; CHECK chk_customers_org | Company / department name; mandatory unless INDIVIDUAL (CHECK) |
-| phone | VARCHAR(13) | NOT NULL; UNIQUE (uq_customers_phone); CHECK chk_customers_phone | Unique mobile number +91XXXXXXXXXX (CHECK with REGEXP) |
-| email | VARCHAR(100) | NULL allowed; UNIQUE (uq_customers_email); CHECK chk_customers_email | Unique e-mail (optional) |
+| organisation_name | VARCHAR(150) | NULL allowed; CHECK | Company / department name; mandatory unless INDIVIDUAL (CHECK) |
+| phone | VARCHAR(13) | NOT NULL; UNIQUE; CHECK | Unique mobile number +91XXXXXXXXXX (CHECK with REGEXP) |
+| email | VARCHAR(100) | NULL allowed; UNIQUE; CHECK | Unique e-mail (optional) |
 | address_line | VARCHAR(200) | NOT NULL | Street address (atomic address parts = 1NF) |
 | city | VARCHAR(60) | NOT NULL | City |
 | state | VARCHAR(60) | NOT NULL | State / UT |
-| pincode | CHAR(6) | NOT NULL; CHECK chk_customers_pincode | 6-digit Indian PIN code, cannot start with 0 |
+| pincode | CHAR(6) | NOT NULL; CHECK | 6-digit Indian PIN code, cannot start with 0 |
 | registration_date | DATE | NOT NULL; DEFAULT (curdate()) | Date the customer was registered |
 | is_active | TINYINT(1) | NOT NULL; DEFAULT 1 | FALSE = blocked/deactivated; inactive customers cannot book |
 
@@ -529,7 +529,7 @@ The data dictionary below gives a separate table for each of the 14 tables of co
 | Column | Data Type | Key / Constraint | Description |
 |---|---|---|---|
 | category_id | INT | PK; NOT NULL; AUTO_INCREMENT | Surrogate key of the category |
-| category_name | VARCHAR(60) | NOT NULL; UNIQUE (uq_categories_name) | Unique category name |
+| category_name | VARCHAR(60) | NOT NULL; UNIQUE | Unique category name |
 | description | VARCHAR(255) | NULL allowed | What the category is used for |
 
 *Table 21: Data dictionary of the equipment_categories table*
@@ -539,14 +539,14 @@ The data dictionary below gives a separate table for each of the 14 tables of co
 |---|---|---|---|
 | model_id | INT | PK; NOT NULL; AUTO_INCREMENT | Surrogate key of the model |
 | category_id | INT | FK → equipment_categories.category_id; NOT NULL | Category the model belongs to |
-| manufacturer | VARCHAR(60) | NOT NULL; UNIQUE (uq_models_make_name: manufacturer, model_name) | Maker (Caterpillar, JCB, ...); unique together with model_name |
-| model_name | VARCHAR(60) | NOT NULL; UNIQUE (uq_models_make_name: manufacturer, model_name) | Model designation |
+| manufacturer | VARCHAR(60) | NOT NULL; UNIQUE (manufacturer, model_name) | Maker (Caterpillar, JCB, ...); unique together with model_name |
+| model_name | VARCHAR(60) | NOT NULL; UNIQUE (manufacturer, model_name) | Model designation |
 | capacity_spec | VARCHAR(80) | NULL allowed | Key specification in words (weight, bucket size, kVA ...) |
-| engine_power_hp | SMALLINT | NULL allowed; CHECK chk_models_hp | Engine power in horsepower |
-| fuel_type | ENUM('DIESEL','PETROL','ELECTRIC') | NOT NULL; DEFAULT DIESEL | DIESEL, PETROL or ELECTRIC |
-| daily_rate | DECIMAL(10,2) | NOT NULL; CHECK chk_models_rate | CURRENT list price per day in INR (> 0) |
-| deposit_per_unit | DECIMAL(10,2) | NOT NULL; CHECK chk_models_deposit | Security deposit required per unit in INR |
-| service_interval_rental_days | SMALLINT | NOT NULL; DEFAULT 30; CHECK chk_models_interval | Preventive service due after this many rental days |
+| engine_power_hp | SMALLINT | NULL allowed; CHECK | Engine power in horsepower |
+| fuel_type | ENUM('DIESEL', 'PETROL', 'ELECTRIC') | NOT NULL; DEFAULT DIESEL | DIESEL, PETROL or ELECTRIC |
+| daily_rate | DECIMAL(10,2) | NOT NULL; CHECK | CURRENT list price per day in INR (> 0) |
+| deposit_per_unit | DECIMAL(10,2) | NOT NULL; CHECK | Security deposit required per unit in INR |
+| service_interval_rental_days | SMALLINT | NOT NULL; DEFAULT 30; CHECK | Preventive service due after this many rental days |
 
 *Table 22: Data dictionary of the equipment_models table*
 
@@ -556,14 +556,14 @@ The data dictionary below gives a separate table for each of the 14 tables of co
 | equipment_id | INT | PK; NOT NULL; AUTO_INCREMENT | Surrogate key of the physical machine |
 | model_id | INT | FK → equipment_models.model_id; NOT NULL | Which model this machine is |
 | depot_id | INT | FK → depots.depot_id; NOT NULL | Home yard of the machine |
-| asset_tag | VARCHAR(20) | NOT NULL; UNIQUE (uq_units_asset_tag) | Company asset label, e.g. CER-EXC-001 (unique) |
-| serial_number | VARCHAR(40) | NOT NULL; UNIQUE (uq_units_serial) | Manufacturer chassis/serial number (unique) |
-| manufacture_year | SMALLINT | NOT NULL; CHECK chk_units_year | Year of manufacture |
-| purchase_date | DATE | NOT NULL; CHECK chk_units_retired | Date bought; machine cannot be booked before it |
-| purchase_cost | DECIMAL(12,2) | NOT NULL; CHECK chk_units_cost | Purchase price in INR |
-| condition_rating | ENUM('EXCELLENT','GOOD','FAIR','POOR') | NOT NULL; DEFAULT GOOD | EXCELLENT, GOOD, FAIR or POOR |
-| lifecycle_status | ENUM('ACTIVE','RETIRED') | NOT NULL; DEFAULT ACTIVE; CHECK chk_units_retired | ACTIVE or RETIRED; daily availability is derived, not stored |
-| retired_date | DATE | NULL allowed; CHECK chk_units_retired | Required when RETIRED, NULL when ACTIVE (CHECK) |
+| asset_tag | VARCHAR(20) | NOT NULL; UNIQUE | Company asset label, e.g. CER-EXC-001 (unique) |
+| serial_number | VARCHAR(40) | NOT NULL; UNIQUE | Manufacturer chassis/serial number (unique) |
+| manufacture_year | SMALLINT | NOT NULL; CHECK | Year of manufacture |
+| purchase_date | DATE | NOT NULL; CHECK | Date bought; machine cannot be booked before it |
+| purchase_cost | DECIMAL(12,2) | NOT NULL; CHECK | Purchase price in INR |
+| condition_rating | ENUM('EXCELLENT', 'GOOD', 'FAIR', 'POOR') | NOT NULL; DEFAULT GOOD | EXCELLENT, GOOD, FAIR or POOR |
+| lifecycle_status | ENUM('ACTIVE', 'RETIRED') | NOT NULL; DEFAULT ACTIVE; CHECK | ACTIVE or RETIRED; daily availability is derived, not stored |
+| retired_date | DATE | NULL allowed; CHECK | Required when RETIRED, NULL when ACTIVE (CHECK) |
 
 *Table 23: Data dictionary of the equipment_units table*
 
@@ -573,13 +573,13 @@ The data dictionary below gives a separate table for each of the 14 tables of co
 | booking_id | INT | PK; NOT NULL; AUTO_INCREMENT | Surrogate key of the booking |
 | customer_id | INT | FK → customers.customer_id; NOT NULL | Customer who rents |
 | created_by_staff_id | INT | FK → staff.staff_id; NOT NULL | Agent/manager who made the booking |
-| booking_date | DATE | NOT NULL; CHECK chk_bookings_advance | Date the booking was made (start_date >= booking_date) |
-| start_date | DATE | NOT NULL; CHECK chk_bookings_advance; CHECK chk_bookings_period | First rental day (inclusive) |
-| expected_return_date | DATE | NOT NULL; CHECK chk_bookings_period | Last rental day (inclusive); days = DATEDIFF + 1 |
-| booking_status | ENUM('RESERVED','ACTIVE','COMPLETED','CANCELLED') | NOT NULL; DEFAULT RESERVED; CHECK chk_bookings_cancel | RESERVED -> ACTIVE -> COMPLETED, or RESERVED -> CANCELLED |
+| booking_date | DATE | NOT NULL; CHECK | Date the booking was made (start_date >= booking_date) |
+| start_date | DATE | NOT NULL; CHECK | First rental day (inclusive) |
+| expected_return_date | DATE | NOT NULL; CHECK | Last rental day (inclusive); days = DATEDIFF + 1 |
+| booking_status | ENUM('RESERVED', 'ACTIVE', 'COMPLETED', 'CANCELLED') | NOT NULL; DEFAULT RESERVED; CHECK | RESERVED -> ACTIVE -> COMPLETED, or RESERVED -> CANCELLED |
 | site_address | VARCHAR(200) | NOT NULL | Construction site the machines go to |
-| cancelled_date | DATE | NULL allowed; CHECK chk_bookings_cancel | Set only for CANCELLED bookings (CHECK) |
-| cancellation_reason | VARCHAR(200) | NULL allowed; CHECK chk_bookings_cancel | Mandatory when CANCELLED |
+| cancelled_date | DATE | NULL allowed; CHECK | Set only for CANCELLED bookings (CHECK) |
+| cancellation_reason | VARCHAR(200) | NULL allowed; CHECK | Mandatory when CANCELLED |
 
 *Table 24: Data dictionary of the bookings table*
 
@@ -587,9 +587,9 @@ The data dictionary below gives a separate table for each of the 14 tables of co
 | Column | Data Type | Key / Constraint | Description |
 |---|---|---|---|
 | booking_item_id | INT | PK; NOT NULL; AUTO_INCREMENT | Surrogate key of the booking line |
-| booking_id | INT | FK → bookings.booking_id; NOT NULL; UNIQUE (uq_booking_items_unit: booking_id, equipment_id) | Booking this line belongs to |
-| equipment_id | INT | FK → equipment_units.equipment_id; NOT NULL; UNIQUE (uq_booking_items_unit: booking_id, equipment_id) | Physical machine rented; (booking_id, equipment_id) is unique |
-| agreed_daily_rate | DECIMAL(10,2) | NOT NULL; CHECK chk_items_rate | Price per day agreed at booking time (historical snapshot) |
+| booking_id | INT | FK → bookings.booking_id; NOT NULL; UNIQUE (booking_id, equipment_id) | Booking this line belongs to |
+| equipment_id | INT | FK → equipment_units.equipment_id; NOT NULL; UNIQUE (booking_id, equipment_id) | Physical machine rented; (booking_id, equipment_id) is unique |
+| agreed_daily_rate | DECIMAL(10,2) | NOT NULL; CHECK | Price per day agreed at booking time (historical snapshot) |
 
 *Table 25: Data dictionary of the booking_items table*
 
@@ -597,15 +597,15 @@ The data dictionary below gives a separate table for each of the 14 tables of co
 | Column | Data Type | Key / Constraint | Description |
 |---|---|---|---|
 | deposit_id | INT | PK; NOT NULL; AUTO_INCREMENT | Surrogate key of the deposit |
-| booking_id | INT | FK → bookings.booking_id; NOT NULL; UNIQUE (uq_deposits_booking) | Booking secured (UNIQUE -> at most one deposit per booking) |
-| required_amount | DECIMAL(12,2) | NOT NULL; CHECK chk_deposits_balance; CHECK chk_deposits_nonneg | Sum of model deposits at booking time |
-| collected_amount | DECIMAL(12,2) | NOT NULL; DEFAULT 0.00; CHECK chk_deposits_balance; CHECK chk_deposits_nonneg; CHECK chk_deposits_status | Money actually received (0 until collected) |
-| collected_date | DATE | NULL allowed; CHECK chk_deposits_dates; CHECK chk_deposits_status | When it was collected |
-| refunded_amount | DECIMAL(12,2) | NOT NULL; DEFAULT 0.00; CHECK chk_deposits_balance; CHECK chk_deposits_nonneg; CHECK chk_deposits_status | Returned to the customer |
-| retained_amount | DECIMAL(12,2) | NOT NULL; DEFAULT 0.00; CHECK chk_deposits_balance; CHECK chk_deposits_nonneg; CHECK chk_deposits_retention; CHECK chk_deposits_status | Kept to cover late/damage/unpaid charges |
-| settled_date | DATE | NULL allowed; CHECK chk_deposits_dates; CHECK chk_deposits_status | When the deposit was refunded/retained |
-| retention_reason | VARCHAR(200) | NULL allowed; CHECK chk_deposits_retention | Why money was retained (mandatory if retained > 0) |
-| deposit_status | ENUM('PENDING','HELD','REFUNDED','PARTIALLY_REFUNDED','FORFEITED','CANCELLED') | NOT NULL; DEFAULT PENDING; CHECK chk_deposits_status | PENDING, HELD, REFUNDED, PARTIALLY_REFUNDED, FORFEITED or CANCELLED - must match the amounts (CHECK) |
+| booking_id | INT | FK → bookings.booking_id; NOT NULL; UNIQUE | Booking secured (UNIQUE -> at most one deposit per booking) |
+| required_amount | DECIMAL(12,2) | NOT NULL; CHECK | Sum of model deposits at booking time |
+| collected_amount | DECIMAL(12,2) | NOT NULL; DEFAULT 0.00; CHECK | Money actually received (0 until collected) |
+| collected_date | DATE | NULL allowed; CHECK | When it was collected |
+| refunded_amount | DECIMAL(12,2) | NOT NULL; DEFAULT 0.00; CHECK | Returned to the customer |
+| retained_amount | DECIMAL(12,2) | NOT NULL; DEFAULT 0.00; CHECK | Kept to cover late/damage/unpaid charges |
+| settled_date | DATE | NULL allowed; CHECK | When the deposit was refunded/retained |
+| retention_reason | VARCHAR(200) | NULL allowed; CHECK | Why money was retained (mandatory if retained > 0) |
+| deposit_status | ENUM('PENDING', 'HELD', 'REFUNDED', 'PARTIALLY_REFUNDED', 'FORFEITED', 'CANCELLED') | NOT NULL; DEFAULT PENDING; CHECK | PENDING, HELD, REFUNDED, PARTIALLY_REFUNDED, FORFEITED or CANCELLED - must match the amounts (CHECK) |
 
 *Table 26: Data dictionary of the security_deposits table*
 
@@ -614,12 +614,12 @@ The data dictionary below gives a separate table for each of the 14 tables of co
 |---|---|---|---|
 | payment_id | INT | PK; NOT NULL; AUTO_INCREMENT | Surrogate key of the payment |
 | booking_id | INT | FK → bookings.booking_id; NOT NULL | Booking being paid for |
-| amount | DECIMAL(12,2) | NOT NULL; CHECK chk_payments_amount | Amount in INR (> 0) |
+| amount | DECIMAL(12,2) | NOT NULL; CHECK | Amount in INR (> 0) |
 | payment_date | DATE | NOT NULL | Date received |
-| payment_method | ENUM('CASH','UPI','CARD','BANK_TRANSFER','CHEQUE') | NOT NULL; CHECK chk_payments_reference | CASH, UPI, CARD, BANK_TRANSFER or CHEQUE |
-| payment_type | ENUM('ADVANCE','BALANCE','LATE_FEE','DAMAGE') | NOT NULL | ADVANCE, BALANCE, LATE_FEE or DAMAGE (purpose) |
-| payment_status | ENUM('PENDING','COMPLETED','FAILED','REFUNDED') | NOT NULL; DEFAULT COMPLETED | PENDING, COMPLETED, FAILED or REFUNDED - only COMPLETED counts as received |
-| reference_no | VARCHAR(40) | NULL allowed; UNIQUE (uq_payments_reference); CHECK chk_payments_reference | UPI/NEFT/cheque reference; unique; required unless CASH |
+| payment_method | ENUM('CASH', 'UPI', 'CARD', 'BANK_TRANSFER', 'CHEQUE') | NOT NULL; CHECK | CASH, UPI, CARD, BANK_TRANSFER or CHEQUE |
+| payment_type | ENUM('ADVANCE', 'BALANCE', 'LATE_FEE', 'DAMAGE') | NOT NULL | ADVANCE, BALANCE, LATE_FEE or DAMAGE (purpose) |
+| payment_status | ENUM('PENDING', 'COMPLETED', 'FAILED', 'REFUNDED') | NOT NULL; DEFAULT COMPLETED | PENDING, COMPLETED, FAILED or REFUNDED - only COMPLETED counts as received |
+| reference_no | VARCHAR(40) | NULL allowed; UNIQUE; CHECK | UPI/NEFT/cheque reference; unique; required unless CASH |
 
 *Table 27: Data dictionary of the payments table*
 
@@ -627,13 +627,13 @@ The data dictionary below gives a separate table for each of the 14 tables of co
 | Column | Data Type | Key / Constraint | Description |
 |---|---|---|---|
 | return_id | INT | PK; NOT NULL; AUTO_INCREMENT | Surrogate key of the return |
-| booking_item_id | INT | FK → booking_items.booking_item_id; NOT NULL; UNIQUE (uq_returns_item) | Line returned (UNIQUE -> a machine is returned once per booking) |
+| booking_item_id | INT | FK → booking_items.booking_item_id; NOT NULL; UNIQUE | Line returned (UNIQUE -> a machine is returned once per booking) |
 | return_date | DATE | NOT NULL | Actual return date |
 | received_by_staff_id | INT | FK → staff.staff_id; NOT NULL | Staff member who inspected the machine |
-| return_condition | ENUM('GOOD','MINOR_DAMAGE','MAJOR_DAMAGE') | NOT NULL; DEFAULT GOOD; CHECK chk_returns_damage | GOOD, MINOR_DAMAGE or MAJOR_DAMAGE |
-| late_charge | DECIMAL(12,2) | NOT NULL; DEFAULT 0.00; CHECK chk_returns_charges | late days x agreed rate x multiplier, fixed at return time |
-| damage_charge | DECIMAL(12,2) | NOT NULL; DEFAULT 0.00; CHECK chk_returns_charges; CHECK chk_returns_damage | Repair cost charged to the customer (0 if GOOD) |
-| damage_description | VARCHAR(255) | NULL allowed; CHECK chk_returns_damage | What was damaged (required if not GOOD) |
+| return_condition | ENUM('GOOD', 'MINOR_DAMAGE', 'MAJOR_DAMAGE') | NOT NULL; DEFAULT GOOD; CHECK | GOOD, MINOR_DAMAGE or MAJOR_DAMAGE |
+| late_charge | DECIMAL(12,2) | NOT NULL; DEFAULT 0.00; CHECK | late days x agreed rate x multiplier, fixed at return time |
+| damage_charge | DECIMAL(12,2) | NOT NULL; DEFAULT 0.00; CHECK | Repair cost charged to the customer (0 if GOOD) |
+| damage_description | VARCHAR(255) | NULL allowed; CHECK | What was damaged (required if not GOOD) |
 | return_notes | VARCHAR(255) | NULL allowed | Free-text remarks |
 
 *Table 28: Data dictionary of the equipment_returns table*
@@ -644,14 +644,14 @@ The data dictionary below gives a separate table for each of the 14 tables of co
 | maintenance_id | INT | PK; NOT NULL; AUTO_INCREMENT | Surrogate key of the job |
 | equipment_id | INT | FK → equipment_units.equipment_id; NOT NULL | Machine being maintained |
 | technician_staff_id | INT | FK → staff.staff_id; NULL allowed | In-house technician; NULL = external workshop |
-| related_return_id | INT | FK → equipment_returns.return_id; NULL allowed; UNIQUE (uq_maintenance_return) | Return whose damage this job repairs (optional, unique) |
-| maintenance_type | ENUM('PREVENTIVE','CORRECTIVE','INSPECTION') | NOT NULL | PREVENTIVE, CORRECTIVE or INSPECTION |
-| maintenance_status | ENUM('SCHEDULED','IN_PROGRESS','COMPLETED','CANCELLED') | NOT NULL; DEFAULT SCHEDULED; CHECK chk_maint_status_dates | SCHEDULED, IN_PROGRESS, COMPLETED or CANCELLED |
-| scheduled_start | DATE | NOT NULL; CHECK chk_maint_sched_period | Planned first day |
-| scheduled_end | DATE | NOT NULL; CHECK chk_maint_sched_period | Planned last day |
-| actual_start | DATE | NULL allowed; CHECK chk_maint_actual_period; CHECK chk_maint_status_dates | Real start (set when IN_PROGRESS) |
-| actual_end | DATE | NULL allowed; CHECK chk_maint_actual_period; CHECK chk_maint_status_dates | Real finish (set when COMPLETED) |
-| maintenance_cost | DECIMAL(10,2) | NOT NULL; DEFAULT 0.00; CHECK chk_maint_cost | Cost to the company in INR |
+| related_return_id | INT | FK → equipment_returns.return_id; NULL allowed; UNIQUE | Return whose damage this job repairs (optional, unique) |
+| maintenance_type | ENUM('PREVENTIVE', 'CORRECTIVE', 'INSPECTION') | NOT NULL | PREVENTIVE, CORRECTIVE or INSPECTION |
+| maintenance_status | ENUM('SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED') | NOT NULL; DEFAULT SCHEDULED; CHECK | SCHEDULED, IN_PROGRESS, COMPLETED or CANCELLED |
+| scheduled_start | DATE | NOT NULL; CHECK | Planned first day |
+| scheduled_end | DATE | NOT NULL; CHECK | Planned last day |
+| actual_start | DATE | NULL allowed; CHECK | Real start (set when IN_PROGRESS) |
+| actual_end | DATE | NULL allowed; CHECK | Real finish (set when COMPLETED) |
+| maintenance_cost | DECIMAL(10,2) | NOT NULL; DEFAULT 0.00; CHECK | Cost to the company in INR |
 | description | VARCHAR(255) | NOT NULL | Work done / planned |
 
 *Table 29: Data dictionary of the maintenance_records table*
@@ -1826,8 +1826,8 @@ Possible future enhancements include a web or mobile interface for agents and cu
 | Course | Database Management System (24CSE0209), Semester-III (Batch-2025) |
 | Project title | Construction Equipment & Machinery Rental Management System |
 | Project description | A database system to manage construction equipment, machinery availability, rental bookings, customers, rental periods, rental charges, security deposits, maintenance schedules, and equipment return records. |
-| Team members | Arshpreet Kaur (2510992817), Manan Kochhar (2510993803), Atharv Bains (2510993832) |
-| Faculty | Dr. Niharika Thakur |
+| Team members | Manan Kochhar (2510993803), Atharv Bains (2510993832), Arshpreet Kaur (2510992817); Group 3G3 |
+| Supervised by | Mr. Pankaj and Mrs. Niharika |
 | Database and tools | MySQL Server 9.7.1 and MySQL Workbench 8.0.47 CE (scripts compatible with MySQL 8.0.16 and later); no front-end |
 | Database name | construction_rental_db: 14 tables, 8 views, 7 functions, 14 stored procedures, 12 triggers, 284 sample rows |
 
@@ -1852,840 +1852,42 @@ Run order: 00_master_setup.sql (creates the whole database; running it again res
 
 # Annexure B: Stored Procedures, Functions and Triggers
 
-This annexure lists the stored programs called in Use Cases 37 to 53, exactly as they are defined in sql/07_procedures_functions.sql and sql/08_triggers.sql (the scripts use DELIMITER $$).
-
-### Functions
-
-```sql
-CREATE FUNCTION fn_rental_days(p_start DATE, p_end DATE)
-RETURNS INT
-DETERMINISTIC
-NO SQL
-BEGIN
-    RETURN DATEDIFF(p_end, p_start) + 1;
-END$$
-```
-
-```sql
-CREATE FUNCTION fn_unit_conflict(p_equipment_id INT, p_start DATE, p_end DATE,
-                                 p_ignore_booking_id INT, p_ignore_maintenance_id INT)
-RETURNS VARCHAR(30)
-NOT DETERMINISTIC
-READS SQL DATA
-BEGIN
-    DECLARE v_status   VARCHAR(10);
-    DECLARE v_purchase DATE;
-    DECLARE v_count    INT DEFAULT 0;
-    DECLARE v_today    DATE DEFAULT fn_business_date();
-
-    SELECT lifecycle_status, purchase_date INTO v_status, v_purchase
-    FROM equipment_units WHERE equipment_id = p_equipment_id;
-
-    IF v_status IS NULL THEN
-        RETURN 'UNIT_NOT_FOUND';
-    ELSEIF v_status = 'RETIRED' THEN
-        RETURN 'UNIT_RETIRED';
-    ELSEIF p_start < v_purchase THEN
-        RETURN 'NOT_YET_PURCHASED';
-    END IF;
-
-    SELECT COUNT(*) INTO v_count
-    FROM booking_items bi
-    JOIN bookings b ON b.booking_id = bi.booking_id
-    LEFT JOIN equipment_returns r ON r.booking_item_id = bi.booking_item_id
-    WHERE bi.equipment_id = p_equipment_id
-      AND b.booking_status IN ('RESERVED','ACTIVE','COMPLETED')
-      AND b.booking_id <> COALESCE(p_ignore_booking_id, 0)
-      AND b.start_date <= p_end
-      AND (CASE
-               WHEN r.return_id IS NOT NULL THEN r.return_date
-               WHEN b.booking_status = 'ACTIVE' AND b.expected_return_date < v_today THEN DATE('9999-12-31')
-               ELSE b.expected_return_date
-           END) >= p_start
-    FOR SHARE;
-
-    IF v_count > 0 THEN
-        RETURN 'BOOKING_CONFLICT';
-    END IF;
-
-    SELECT COUNT(*) INTO v_count
-    FROM maintenance_records mr
-    WHERE mr.equipment_id = p_equipment_id
-      AND mr.maintenance_status IN ('SCHEDULED','IN_PROGRESS','COMPLETED')
-      AND mr.maintenance_id <> COALESCE(p_ignore_maintenance_id, 0)
-      AND COALESCE(mr.actual_start, mr.scheduled_start) <= p_end
-      AND (CASE mr.maintenance_status
-               WHEN 'COMPLETED' THEN mr.actual_end
-               WHEN 'IN_PROGRESS' THEN
-                    IF(mr.scheduled_end < v_today, DATE('9999-12-31'), mr.scheduled_end)
-               ELSE mr.scheduled_end
-           END) >= p_start
-    FOR SHARE;
-
-    IF v_count > 0 THEN
-        RETURN 'MAINTENANCE_CONFLICT';
-    END IF;
-
-    RETURN NULL;
-END$$
-```
-
-```sql
-CREATE FUNCTION fn_booking_rental_charge(p_booking_id INT)
-RETURNS DECIMAL(12,2)
-NOT DETERMINISTIC
-READS SQL DATA
-BEGIN
-    DECLARE v_total DECIMAL(12,2) DEFAULT 0;
-    SELECT CASE WHEN b.booking_status = 'CANCELLED' THEN 0
-                ELSE COALESCE(SUM(bi.agreed_daily_rate), 0)
-                     * fn_rental_days(b.start_date, b.expected_return_date) END
-      INTO v_total
-    FROM bookings b
-    LEFT JOIN booking_items bi ON bi.booking_id = b.booking_id
-    WHERE b.booking_id = p_booking_id
-    GROUP BY b.booking_id, b.booking_status, b.start_date, b.expected_return_date;
-    RETURN COALESCE(v_total, 0);
-END$$
-```
-
-```sql
-CREATE FUNCTION fn_late_charge(p_booking_item_id INT, p_return_date DATE)
-RETURNS DECIMAL(12,2)
-NOT DETERMINISTIC
-READS SQL DATA
-BEGIN
-    DECLARE v_rate DECIMAL(10,2);
-    DECLARE v_due  DATE;
-    DECLARE v_mult DECIMAL(4,2);
-
-    SELECT bi.agreed_daily_rate, b.expected_return_date INTO v_rate, v_due
-    FROM booking_items bi JOIN bookings b ON b.booking_id = bi.booking_id
-    WHERE bi.booking_item_id = p_booking_item_id;
-
-    SET v_mult = (SELECT late_fee_multiplier FROM system_settings WHERE settings_id = 1);
-
-    RETURN ROUND(GREATEST(0, DATEDIFF(p_return_date, v_due)) * v_rate * COALESCE(v_mult, 1.50), 2);
-END$$
-```
-
-### Stored Procedures
-
-```sql
-CREATE PROCEDURE sp_check_availability(IN p_start DATE, IN p_end DATE, IN p_category_id INT)
-BEGIN
-    IF p_start IS NULL OR p_end IS NULL OR p_end < p_start THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid period: end date must be on or after start date';
-    END IF;
-
-    SELECT u.equipment_id,
-           u.asset_tag,
-           c.category_name,
-           CONCAT(m.manufacturer, ' ', m.model_name)           AS machine,
-           d.depot_name,
-           u.condition_rating,
-           m.daily_rate,
-           fn_rental_days(p_start, p_end)                      AS rental_days,
-           m.daily_rate * fn_rental_days(p_start, p_end)       AS estimated_rental,
-           m.deposit_per_unit                                  AS deposit_per_unit
-    FROM equipment_units u
-    JOIN equipment_models     m ON m.model_id    = u.model_id
-    JOIN equipment_categories c ON c.category_id = m.category_id
-    JOIN depots               d ON d.depot_id    = u.depot_id
-    WHERE u.lifecycle_status = 'ACTIVE'
-      AND (p_category_id IS NULL OR c.category_id = p_category_id)
-      AND fn_unit_conflict(u.equipment_id, p_start, p_end, NULL, NULL) IS NULL
-    ORDER BY c.category_name, m.daily_rate, u.asset_tag;
-END$$
-```
-
-```sql
-CREATE PROCEDURE sp_create_booking(
-    IN  p_customer_id   INT,
-    IN  p_staff_id      INT,
-    IN  p_start         DATE,
-    IN  p_end           DATE,
-    IN  p_equipment_ids VARCHAR(255),
-    IN  p_site_address  VARCHAR(200),
-    OUT p_booking_id    INT)
-BEGIN
-    DECLARE v_today       DATE DEFAULT fn_business_date();
-    DECLARE v_max_days    INT;
-    DECLARE v_list        VARCHAR(255);
-    DECLARE v_token       VARCHAR(20);
-    DECLARE v_unit_count  INT DEFAULT 0;
-    DECLARE v_cust_active BOOLEAN;
-    DECLARE v_cust_type   VARCHAR(12);
-    DECLARE v_staff_ok    INT DEFAULT 0;
-    DECLARE v_eq_id       INT;
-    DECLARE v_tag         VARCHAR(20);
-    DECLARE v_reason      VARCHAR(30);
-    DECLARE v_deposit     DECIMAL(12,2) DEFAULT 0;
-    DECLARE v_rate        DECIMAL(10,2);
-    DECLARE v_unit_deposit DECIMAL(10,2);
-    DECLARE v_done        INT DEFAULT 0;
-    DECLARE v_msg         VARCHAR(255);
-
-    -- cursor walks the requested units in ascending id order (deadlock-safe locking)
-    DECLARE cur_units CURSOR FOR
-        SELECT equipment_id FROM tmp_requested_units ORDER BY equipment_id;
-    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION
-    BEGIN
-        ROLLBACK;
-        DROP TEMPORARY TABLE IF EXISTS tmp_requested_units;
-        SET p_booking_id = NULL;
-        RESIGNAL;                       -- pass the original error to the caller
-    END;
-
-    SET p_booking_id = NULL;
-
-    -- ---------- 1. validate simple inputs ----------
-    SELECT max_rental_days INTO v_max_days FROM system_settings WHERE settings_id = 1;
-
-    IF p_start IS NULL OR p_end IS NULL OR p_end < p_start THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid rental period: expected return date is before start date';
-    END IF;
-    IF p_start < v_today THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Rental cannot start in the past';
-    END IF;
-    IF fn_rental_days(p_start, p_end) > v_max_days THEN
-        SET v_msg = CONCAT('Rental period exceeds the maximum of ', v_max_days, ' days');
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
-    END IF;
-    IF p_equipment_ids IS NULL OR TRIM(p_equipment_ids) = '' THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'At least one equipment id is required';
-    END IF;
-
-    SELECT COUNT(*) INTO v_staff_ok FROM staff
-    WHERE staff_id = p_staff_id AND is_active = TRUE AND staff_role IN ('RENTAL_AGENT','MANAGER');
-    IF v_staff_ok = 0 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Booking must be created by an active rental agent or manager';
-    END IF;
-
-    -- ---------- 2. parse '7,21,26' into a temporary table (WHILE loop) ----------
-    DROP TEMPORARY TABLE IF EXISTS tmp_requested_units;
-    CREATE TEMPORARY TABLE tmp_requested_units (equipment_id INT PRIMARY KEY);
-
-    SET v_list = CONCAT(REPLACE(p_equipment_ids, ' ', ''), ',');
-    WHILE LOCATE(',', v_list) > 0 DO
-        SET v_token = SUBSTRING_INDEX(v_list, ',', 1);
-        SET v_list  = SUBSTRING(v_list, LOCATE(',', v_list) + 1);
-        IF v_token <> '' THEN
-            IF v_token NOT REGEXP '^[0-9]+$' THEN
-                SET v_msg = CONCAT('Invalid equipment id: ', v_token);
-                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
-            END IF;
-            IF EXISTS (SELECT 1 FROM tmp_requested_units WHERE equipment_id = CAST(v_token AS UNSIGNED)) THEN
-                SET v_msg = CONCAT('Equipment id ', v_token, ' is listed more than once');
-                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
-            END IF;
-            INSERT INTO tmp_requested_units VALUES (CAST(v_token AS UNSIGNED));
-            SET v_unit_count = v_unit_count + 1;
-        END IF;
-    END WHILE;
-
-    IF v_unit_count = 0 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'At least one equipment id is required';
-    END IF;
-    IF EXISTS (SELECT 1 FROM tmp_requested_units t
-               WHERE NOT EXISTS (SELECT 1 FROM equipment_units u WHERE u.equipment_id = t.equipment_id)) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'One or more equipment ids do not exist';
-    END IF;
-
-    -- ---------- 3. the atomic part ----------
-    SET TRANSACTION ISOLATION LEVEL READ COMMITTED;   -- each read sees latest committed data
-    START TRANSACTION;
-
-    -- customer must exist and be active (shared lock: nobody deactivates it meanwhile)
-    SELECT is_active, customer_type INTO v_cust_active, v_cust_type
-    FROM customers WHERE customer_id = p_customer_id FOR SHARE;
-    IF v_done = 1 OR v_cust_active IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Customer does not exist';
-    END IF;
-    IF v_cust_active = FALSE THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Customer account is inactive';
-    END IF;
-
-    -- booking header first (rolled back automatically if any unit fails)
-    INSERT INTO bookings (customer_id, created_by_staff_id, booking_date, start_date,
-                          expected_return_date, booking_status, site_address)
-    VALUES (p_customer_id, p_staff_id, v_today, p_start, p_end, 'RESERVED', p_site_address);
-    SET p_booking_id = LAST_INSERT_ID();
-
-    -- for every requested unit (ascending id): lock it, check it, add it
-    OPEN cur_units;
-    unit_loop: LOOP
-        FETCH cur_units INTO v_eq_id;
-        IF v_done = 1 THEN
-            LEAVE unit_loop;
-        END IF;
-
-        SELECT u.asset_tag, m.daily_rate, m.deposit_per_unit
-          INTO v_tag, v_rate, v_unit_deposit
-        FROM equipment_units u JOIN equipment_models m ON m.model_id = u.model_id
-        WHERE u.equipment_id = v_eq_id
-        FOR UPDATE;                                    -- serialises bookings of this unit
-
-        SET v_reason = fn_unit_conflict(v_eq_id, p_start, p_end, NULL, NULL);
-        IF v_reason IS NOT NULL THEN
-            SET v_msg = CONCAT('Equipment ', v_tag, ' is not available for the requested period (', v_reason, ')');
-            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;   -- -> EXIT handler -> ROLLBACK of everything
-        END IF;
-
-        -- price snapshot: today's list price becomes the agreed price.
-        -- (Row-by-row VALUES insert: MySQL error 1442 forbids the item trigger
-        --  from locking equipment_units if this INSERT itself SELECTed from it.)
-        INSERT INTO booking_items (booking_id, equipment_id, agreed_daily_rate)
-        VALUES (p_booking_id, v_eq_id, v_rate);
-        SET v_deposit = v_deposit + v_unit_deposit;
-    END LOOP;
-    CLOSE cur_units;
-
-    -- security deposit (government customers are exempt - rule BR-D1)
-    IF v_cust_type <> 'GOVERNMENT' THEN
-        IF v_deposit > 0 THEN
-            INSERT INTO security_deposits (booking_id, required_amount, deposit_status)
-            VALUES (p_booking_id, v_deposit, 'PENDING');
-        END IF;
-    END IF;
-
-    COMMIT;
-    DROP TEMPORARY TABLE IF EXISTS tmp_requested_units;
-
-    SELECT b.booking_id, b.booking_status, b.start_date, b.expected_return_date,
-           fn_rental_days(b.start_date, b.expected_return_date) AS rental_days,
-           v_unit_count                                        AS units_booked,
-           fn_booking_rental_charge(b.booking_id)              AS rental_charge,
-           COALESCE(sd.required_amount, 0)                     AS deposit_required
-    FROM bookings b
-    LEFT JOIN security_deposits sd ON sd.booking_id = b.booking_id
-    WHERE b.booking_id = p_booking_id;
-END$$
-```
-
-```sql
-CREATE PROCEDURE sp_collect_deposit(IN p_booking_id INT)
-BEGIN
-    DECLARE v_status VARCHAR(20);
-    DECLARE v_bstatus VARCHAR(20);
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
-
-    START TRANSACTION;
-    SELECT b.booking_status, sd.deposit_status INTO v_bstatus, v_status
-    FROM bookings b LEFT JOIN security_deposits sd ON sd.booking_id = b.booking_id
-    WHERE b.booking_id = p_booking_id
-    FOR UPDATE;
-
-    IF v_bstatus IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Booking does not exist';
-    ELSEIF v_bstatus <> 'RESERVED' THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Deposit can only be collected for a RESERVED booking';
-    ELSEIF v_status IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'This booking does not require a security deposit';
-    ELSEIF v_status <> 'PENDING' THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Deposit has already been collected or closed';
-    END IF;
-
-    UPDATE security_deposits
-       SET collected_amount = required_amount,
-           collected_date   = fn_business_date(),
-           deposit_status   = 'HELD'
-     WHERE booking_id = p_booking_id;
-    COMMIT;
-
-    SELECT * FROM security_deposits WHERE booking_id = p_booking_id;
-END$$
-```
-
-```sql
-CREATE PROCEDURE sp_start_rental(IN p_booking_id INT)
-BEGIN
-    DECLARE v_status VARCHAR(20);
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
-
-    START TRANSACTION;
-    SELECT booking_status INTO v_status FROM bookings WHERE booking_id = p_booking_id FOR UPDATE;
-    IF v_status IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Booking does not exist';
-    END IF;
-    UPDATE bookings SET booking_status = 'ACTIVE' WHERE booking_id = p_booking_id;
-    COMMIT;
-
-    SELECT booking_id, booking_status, start_date, expected_return_date
-    FROM bookings WHERE booking_id = p_booking_id;
-END$$
-```
-
-```sql
-CREATE PROCEDURE sp_record_payment(
-    IN  p_booking_id INT,
-    IN  p_amount     DECIMAL(12,2),
-    IN  p_method     VARCHAR(20),
-    IN  p_type       VARCHAR(20),
-    IN  p_reference  VARCHAR(40),
-    OUT p_payment_id INT)
-BEGIN
-    DECLARE v_status VARCHAR(20);
-    DECLARE v_balance DECIMAL(12,2);
-    DECLARE v_msg VARCHAR(255);
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; SET p_payment_id = NULL; RESIGNAL; END;
-
-    SET p_payment_id = NULL;
-    IF p_amount IS NULL OR p_amount <= 0 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Payment amount must be greater than zero';
-    END IF;
-
-    START TRANSACTION;
-    SELECT booking_status INTO v_status FROM bookings WHERE booking_id = p_booking_id FOR UPDATE;
-    IF v_status IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Booking does not exist';
-    ELSEIF v_status = 'CANCELLED' THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cannot take payment for a cancelled booking';
-    END IF;
-
-    SET v_balance = fn_booking_total_charges(p_booking_id) - fn_booking_amount_received(p_booking_id);
-    IF p_amount > v_balance THEN
-        SET v_msg = CONCAT('Payment of Rs ', p_amount, ' exceeds the balance due of Rs ', v_balance);
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
-    END IF;
-
-    INSERT INTO payments (booking_id, amount, payment_date, payment_method, payment_type, payment_status, reference_no)
-    VALUES (p_booking_id, p_amount, fn_business_date(), p_method, p_type, 'COMPLETED', p_reference);
-    SET p_payment_id = LAST_INSERT_ID();
-    COMMIT;
-
-    SELECT p_payment_id AS payment_id, p_amount AS amount_paid,
-           fn_booking_total_charges(p_booking_id) - fn_booking_amount_received(p_booking_id) AS balance_remaining;
-END$$
-```
-
-```sql
-CREATE PROCEDURE sp_return_equipment(
-    IN  p_booking_item_id INT,
-    IN  p_return_date     DATE,          -- NULL = today
-    IN  p_condition       VARCHAR(20),   -- GOOD | MINOR_DAMAGE | MAJOR_DAMAGE
-    IN  p_damage_charge   DECIMAL(12,2),
-    IN  p_damage_desc     VARCHAR(255),
-    IN  p_staff_id        INT,
-    OUT p_return_id       INT)
-BEGIN
-    DECLARE v_booking_id INT;
-    DECLARE v_status     VARCHAR(20);
-    DECLARE v_start      DATE;
-    DECLARE v_due        DATE;
-    DECLARE v_eq_id      INT;
-    DECLARE v_date       DATE;
-    DECLARE v_late       DECIMAL(12,2);
-    DECLARE v_repair_note VARCHAR(200) DEFAULT 'No repair needed';
-    DECLARE v_maint_id   INT;
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; SET p_return_id = NULL; RESIGNAL; END;
-
-    SET p_return_id = NULL;
-    SET v_date = COALESCE(p_return_date, fn_business_date());
-    SET p_damage_charge = COALESCE(p_damage_charge, 0);
-
-    IF p_condition NOT IN ('GOOD','MINOR_DAMAGE','MAJOR_DAMAGE') OR p_condition IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Condition must be GOOD, MINOR_DAMAGE or MAJOR_DAMAGE';
-    END IF;
-    IF p_condition = 'GOOD' AND p_damage_charge <> 0 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'A unit returned in GOOD condition cannot carry a damage charge';
-    END IF;
-
-    SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
-    START TRANSACTION;
-
-    -- lock the booking so two clerks cannot process the same booking at once
-    SELECT b.booking_id, b.booking_status, b.start_date, b.expected_return_date, bi.equipment_id
-      INTO v_booking_id, v_status, v_start, v_due, v_eq_id
-    FROM booking_items bi JOIN bookings b ON b.booking_id = bi.booking_id
-    WHERE bi.booking_item_id = p_booking_item_id
-    FOR UPDATE;
-
-    IF v_booking_id IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Booking item does not exist';
-    END IF;
-    IF EXISTS (SELECT 1 FROM equipment_returns WHERE booking_item_id = p_booking_item_id) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'This machine has already been returned (duplicate return refused)';
-    END IF;
-    IF v_status <> 'ACTIVE' THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Only machines of an ACTIVE booking can be returned';
-    END IF;
-
-    SET v_late = fn_late_charge(p_booking_item_id, v_date);
-
-    INSERT INTO equipment_returns (booking_item_id, return_date, received_by_staff_id, return_condition,
-                                   late_charge, damage_charge, damage_description)
-    VALUES (p_booking_item_id, v_date, p_staff_id, p_condition, v_late, p_damage_charge, p_damage_desc);
-    SET p_return_id = LAST_INSERT_ID();
-
-    IF p_condition = 'MAJOR_DAMAGE' THEN
-        IF fn_unit_conflict(v_eq_id, DATE_ADD(v_date, INTERVAL 1 DAY), DATE_ADD(v_date, INTERVAL 7 DAY), NULL, NULL) IS NULL THEN
-            INSERT INTO maintenance_records (equipment_id, technician_staff_id, related_return_id, maintenance_type,
-                                             maintenance_status, scheduled_start, scheduled_end, description)
-            VALUES (v_eq_id, NULL, p_return_id, 'CORRECTIVE', 'SCHEDULED',
-                    DATE_ADD(v_date, INTERVAL 1 DAY), DATE_ADD(v_date, INTERVAL 7 DAY),
-                    CONCAT('Repair after damaged return: ', COALESCE(p_damage_desc, 'see return record')));
-            SET v_maint_id = LAST_INSERT_ID();
-            SET v_repair_note = CONCAT('Corrective maintenance #', v_maint_id, ' scheduled for the next 7 days');
-        ELSE
-            SET v_repair_note = 'Unit has an upcoming commitment - schedule the repair manually';
-        END IF;
-    END IF;
-
-    COMMIT;
-
-    SELECT p_return_id                                   AS return_id,
-           v_date                                        AS return_date,
-           GREATEST(0, DATEDIFF(v_date, v_due))          AS late_days,
-           v_late                                        AS late_charge,
-           p_damage_charge                               AS damage_charge,
-           (SELECT booking_status FROM bookings WHERE booking_id = v_booking_id) AS booking_status_now,
-           (SELECT COUNT(*) FROM booking_items bi
-              LEFT JOIN equipment_returns r ON r.booking_item_id = bi.booking_item_id
-             WHERE bi.booking_id = v_booking_id AND r.return_id IS NULL) AS machines_still_out,
-           v_repair_note                                 AS repair_note;
-END$$
-```
-
-```sql
-CREATE PROCEDURE sp_settle_deposit(IN p_booking_id INT)
-BEGIN
-    DECLARE v_bstatus   VARCHAR(20);
-    DECLARE v_dstatus   VARCHAR(20);
-    DECLARE v_collected DECIMAL(12,2);
-    DECLARE v_balance   DECIMAL(12,2);
-    DECLARE v_retain    DECIMAL(12,2);
-    DECLARE v_refund    DECIMAL(12,2);
-    DECLARE v_new_status VARCHAR(20);
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
-
-    START TRANSACTION;
-    SELECT b.booking_status, sd.deposit_status, sd.collected_amount
-      INTO v_bstatus, v_dstatus, v_collected
-    FROM bookings b LEFT JOIN security_deposits sd ON sd.booking_id = b.booking_id
-    WHERE b.booking_id = p_booking_id
-    FOR UPDATE;
-
-    IF v_bstatus IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Booking does not exist';
-    ELSEIF v_bstatus <> 'COMPLETED' THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Deposit can be settled only after all machines are returned (booking COMPLETED)';
-    ELSEIF v_dstatus IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'This booking has no security deposit';
-    ELSEIF v_dstatus <> 'HELD' THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Deposit is not in HELD status (already settled or never collected)';
-    END IF;
-
-    SET v_balance = fn_booking_total_charges(p_booking_id) - fn_booking_amount_received(p_booking_id);
-    SET v_retain  = LEAST(v_collected, GREATEST(v_balance, 0));
-    SET v_refund  = v_collected - v_retain;
-    SET v_new_status = CASE WHEN v_retain = 0 THEN 'REFUNDED'
-                            WHEN v_refund = 0 THEN 'FORFEITED'
-                            ELSE 'PARTIALLY_REFUNDED' END;
-
-    UPDATE security_deposits
-       SET retained_amount  = v_retain,
-           refunded_amount  = v_refund,
-           settled_date     = fn_business_date(),
-           retention_reason = IF(v_retain > 0, CONCAT('Adjusted against unpaid charges of Rs ', v_balance), NULL),
-           deposit_status   = v_new_status
-     WHERE booking_id = p_booking_id;
-    COMMIT;
-
-    SELECT p_booking_id AS booking_id, v_collected AS deposit_collected, v_balance AS unpaid_before,
-           v_retain AS retained, v_refund AS refunded, v_new_status AS deposit_status,
-           v_balance - v_retain AS still_owed_by_customer;
-END$$
-```
-
-```sql
-CREATE PROCEDURE sp_cancel_booking(IN p_booking_id INT, IN p_reason VARCHAR(200))
-BEGIN
-    DECLARE v_status VARCHAR(20);
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
-
-    IF p_reason IS NULL OR TRIM(p_reason) = '' THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'A cancellation reason is required';
-    END IF;
-
-    START TRANSACTION;
-    SELECT booking_status INTO v_status FROM bookings WHERE booking_id = p_booking_id FOR UPDATE;
-    IF v_status IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Booking does not exist';
-    ELSEIF v_status <> 'RESERVED' THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Only RESERVED bookings can be cancelled (machines not yet handed over)';
-    END IF;
-
-    UPDATE bookings
-       SET booking_status = 'CANCELLED', cancelled_date = fn_business_date(), cancellation_reason = p_reason
-     WHERE booking_id = p_booking_id;
-
-    UPDATE security_deposits
-       SET deposit_status = 'CANCELLED'
-     WHERE booking_id = p_booking_id AND deposit_status = 'PENDING';
-
-    UPDATE security_deposits
-       SET refunded_amount = collected_amount, settled_date = fn_business_date(), deposit_status = 'REFUNDED'
-     WHERE booking_id = p_booking_id AND deposit_status = 'HELD';
-
-    UPDATE payments
-       SET payment_status = 'REFUNDED'
-     WHERE booking_id = p_booking_id AND payment_status = 'COMPLETED';
-    COMMIT;
-
-    SELECT f.booking_id, f.booking_status, f.total_charges, f.amount_received, f.deposit_status
-    FROM vw_booking_financial_summary f WHERE f.booking_id = p_booking_id;
-END$$
-```
-
-```sql
-CREATE PROCEDURE sp_schedule_maintenance(
-    IN  p_equipment_id  INT,
-    IN  p_type          VARCHAR(20),
-    IN  p_start         DATE,
-    IN  p_end           DATE,
-    IN  p_technician_id INT,
-    IN  p_description   VARCHAR(255),
-    OUT p_maintenance_id INT)
-BEGIN
-    DECLARE v_tag    VARCHAR(20);
-    DECLARE v_reason VARCHAR(30);
-    DECLARE v_msg    VARCHAR(255);
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; SET p_maintenance_id = NULL; RESIGNAL; END;
-
-    SET p_maintenance_id = NULL;
-    IF p_start IS NULL OR p_end IS NULL OR p_end < p_start THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid maintenance period';
-    END IF;
-    IF p_start < fn_business_date() THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Maintenance cannot be scheduled in the past';
-    END IF;
-
-    SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
-    START TRANSACTION;
-    SELECT asset_tag INTO v_tag FROM equipment_units WHERE equipment_id = p_equipment_id FOR UPDATE;
-    IF v_tag IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Equipment does not exist';
-    END IF;
-
-    SET v_reason = fn_unit_conflict(p_equipment_id, p_start, p_end, NULL, NULL);
-    IF v_reason IS NOT NULL THEN
-        SET v_msg = CONCAT('Cannot schedule maintenance for ', v_tag, ': ', v_reason);
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
-    END IF;
-
-    INSERT INTO maintenance_records (equipment_id, technician_staff_id, maintenance_type, maintenance_status,
-                                     scheduled_start, scheduled_end, description)
-    VALUES (p_equipment_id, p_technician_id, p_type, 'SCHEDULED', p_start, p_end, p_description);
-    SET p_maintenance_id = LAST_INSERT_ID();
-    COMMIT;
-
-    SELECT * FROM maintenance_records WHERE maintenance_id = p_maintenance_id;
-END$$
-```
-
-```sql
-CREATE PROCEDURE sp_overdue_report()
-BEGIN
-    DECLARE v_done      INT DEFAULT 0;
-    DECLARE v_booking   INT;
-    DECLARE v_customer  VARCHAR(150);
-    DECLARE v_phone     VARCHAR(13);
-    DECLARE v_tag       VARCHAR(20);
-    DECLARE v_due       DATE;
-    DECLARE v_rate      DECIMAL(10,2);
-    DECLARE v_days      INT;
-    DECLARE v_fee       DECIMAL(12,2);
-    DECLARE v_priority  VARCHAR(10);
-    DECLARE v_total_fee DECIMAL(12,2) DEFAULT 0;
-    DECLARE v_mult      DECIMAL(4,2);
-    DECLARE v_today     DATE DEFAULT fn_business_date();
-
-    DECLARE cur_overdue CURSOR FOR
-        SELECT b.booking_id, COALESCE(cu.organisation_name, cu.full_name), cu.phone,
-               u.asset_tag, b.expected_return_date, bi.agreed_daily_rate
-        FROM bookings b
-        JOIN customers cu ON cu.customer_id = b.customer_id
-        JOIN booking_items bi ON bi.booking_id = b.booking_id
-        JOIN equipment_units u ON u.equipment_id = bi.equipment_id
-        LEFT JOIN equipment_returns r ON r.booking_item_id = bi.booking_item_id
-        WHERE b.booking_status = 'ACTIVE' AND r.return_id IS NULL
-          AND b.expected_return_date < v_today
-        ORDER BY b.expected_return_date;
-    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
-
-    SELECT late_fee_multiplier INTO v_mult FROM system_settings WHERE settings_id = 1;
-
-    DROP TEMPORARY TABLE IF EXISTS tmp_overdue_report;
-    CREATE TEMPORARY TABLE tmp_overdue_report (
-        booking_id INT, customer_name VARCHAR(150), phone VARCHAR(13), asset_tag VARCHAR(20),
-        due_date DATE, days_overdue INT, accrued_late_fee DECIMAL(12,2), priority VARCHAR(10));
-
-    OPEN cur_overdue;
-    read_loop: LOOP
-        FETCH cur_overdue INTO v_booking, v_customer, v_phone, v_tag, v_due, v_rate;
-        IF v_done = 1 THEN
-            LEAVE read_loop;
-        END IF;
-
-        SET v_days = DATEDIFF(v_today, v_due);
-        SET v_fee  = v_days * v_rate * v_mult;
-        SET v_total_fee = v_total_fee + v_fee;
-
-        IF v_days > 7 THEN
-            SET v_priority = 'HIGH';
-        ELSEIF v_days > 2 THEN
-            SET v_priority = 'MEDIUM';
-        ELSE
-            SET v_priority = 'LOW';
-        END IF;
-
-        INSERT INTO tmp_overdue_report
-        VALUES (v_booking, v_customer, v_phone, v_tag, v_due, v_days, v_fee, v_priority);
-    END LOOP;
-    CLOSE cur_overdue;
-
-    SELECT * FROM tmp_overdue_report ORDER BY days_overdue DESC;
-    SELECT COUNT(*) AS overdue_machines, v_total_fee AS total_accrued_late_fees, v_today AS as_of_date
-    FROM tmp_overdue_report;
-    DROP TEMPORARY TABLE IF EXISTS tmp_overdue_report;
-END$$
-```
-
-### Triggers
-
-```sql
-CREATE TRIGGER trg_booking_items_bi
-BEFORE INSERT ON booking_items
-FOR EACH ROW
-BEGIN
-    DECLARE v_status VARCHAR(20);
-    DECLARE v_start  DATE;
-    DECLARE v_end    DATE;
-    DECLARE v_tag    VARCHAR(20);
-    DECLARE v_reason VARCHAR(30);
-    DECLARE v_msg    VARCHAR(255);
-
-    SELECT booking_status, start_date, expected_return_date INTO v_status, v_start, v_end
-    FROM bookings WHERE booking_id = NEW.booking_id FOR SHARE;
-
-    IF v_status IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Booking does not exist';
-    END IF;
-    IF v_status <> 'RESERVED' THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Machines can be added only to a RESERVED booking';
-    END IF;
-
-    SELECT asset_tag INTO v_tag FROM equipment_units WHERE equipment_id = NEW.equipment_id FOR UPDATE;
-    IF v_tag IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Equipment does not exist';
-    END IF;
-
-    SET v_reason = fn_unit_conflict(NEW.equipment_id, v_start, v_end, NULL, NULL);
-    IF v_reason IS NOT NULL THEN
-        SET v_msg = CONCAT('Equipment ', v_tag, ' is not available for the requested period (', v_reason, ')');
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
-    END IF;
-END$$
-```
-
-```sql
-CREATE TRIGGER trg_bookings_bu
-BEFORE UPDATE ON bookings
-FOR EACH ROW
-BEGIN
-    DECLARE v_today    DATE DEFAULT fn_business_date();
-    DECLARE v_items    INT;
-    DECLARE v_open     INT;
-    DECLARE v_deposit  VARCHAR(20);
-
-    IF NEW.customer_id <> OLD.customer_id
-       OR NEW.start_date <> OLD.start_date
-       OR NEW.expected_return_date <> OLD.expected_return_date
-       OR NEW.booking_date <> OLD.booking_date THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Booking customer and dates cannot be changed; cancel and create a new booking';
-    END IF;
-
-    IF NEW.booking_status <> OLD.booking_status THEN
-        IF NOT ((OLD.booking_status = 'RESERVED' AND NEW.booking_status IN ('ACTIVE','CANCELLED'))
-             OR (OLD.booking_status = 'ACTIVE'   AND NEW.booking_status = 'COMPLETED')) THEN
-            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid booking status transition';
-        END IF;
-
-        IF NEW.booking_status = 'ACTIVE' THEN
-            SELECT COUNT(*) INTO v_items FROM booking_items WHERE booking_id = NEW.booking_id;
-            IF v_items = 0 THEN
-                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cannot start a rental with no machines';
-            END IF;
-            IF v_today < NEW.start_date OR v_today > NEW.expected_return_date THEN
-                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Machines can be handed over only during the booked rental period';
-            END IF;
-            SET v_deposit = (SELECT deposit_status FROM security_deposits WHERE booking_id = NEW.booking_id);
-            IF v_deposit IS NOT NULL AND v_deposit <> 'HELD' THEN
-                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Security deposit must be collected before handover';
-            END IF;
-        END IF;
-
-        IF NEW.booking_status = 'COMPLETED' THEN
-            SELECT COUNT(*) INTO v_open
-            FROM booking_items bi
-            LEFT JOIN equipment_returns r ON r.booking_item_id = bi.booking_item_id
-            WHERE bi.booking_id = NEW.booking_id AND r.return_id IS NULL;
-            IF v_open > 0 THEN
-                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Booking cannot be COMPLETED while machines are still out';
-            END IF;
-        END IF;
-
-        IF NEW.booking_status = 'CANCELLED' THEN
-            IF NEW.cancellation_reason IS NULL OR TRIM(NEW.cancellation_reason) = '' THEN
-                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'A cancellation reason is required';
-            END IF;
-            SET NEW.cancelled_date = COALESCE(NEW.cancelled_date, v_today);
-        END IF;
-    END IF;
-END$$
-```
-
-```sql
-CREATE TRIGGER trg_bookings_ai
-AFTER INSERT ON bookings
-FOR EACH ROW
-BEGIN
-    INSERT INTO booking_status_log (booking_id, old_status, new_status, changed_by)
-    VALUES (NEW.booking_id, NULL, NEW.booking_status, CURRENT_USER());
-END$$
-```
-
-```sql
-CREATE TRIGGER trg_bookings_au
-AFTER UPDATE ON bookings
-FOR EACH ROW
-BEGIN
-    IF NEW.booking_status <> OLD.booking_status THEN
-        INSERT INTO booking_status_log (booking_id, old_status, new_status, changed_by)
-        VALUES (NEW.booking_id, OLD.booking_status, NEW.booking_status, CURRENT_USER());
-    END IF;
-END$$
-```
-
-```sql
-CREATE TRIGGER trg_equipment_returns_ai
-AFTER INSERT ON equipment_returns
-FOR EACH ROW
-BEGIN
-    DECLARE v_booking INT;
-    DECLARE v_open    INT;
-
-    SELECT booking_id INTO v_booking FROM booking_items WHERE booking_item_id = NEW.booking_item_id;
-
-    SELECT COUNT(*) INTO v_open
-    FROM booking_items bi
-    LEFT JOIN equipment_returns r ON r.booking_item_id = bi.booking_item_id
-    WHERE bi.booking_id = v_booking AND r.return_id IS NULL;
-
-    IF v_open = 0 THEN
-        UPDATE bookings SET booking_status = 'COMPLETED' WHERE booking_id = v_booking;
-    END IF;
-END$$
-```
+The database contains 7 functions, 14 stored procedures and 12 triggers. The procedures are called in Use Cases 37 to 53; the triggers run automatically and protect the same rules when data is changed by hand-written SQL. The complete code is in sql/07_procedures_functions.sql and sql/08_triggers.sql.
+
+| Name | Type | Purpose |
+|---|---|---|
+| fn_business_date | Function | Returns the business "today" stored in system_settings (20-Nov-2026 in the demo) |
+| fn_rental_days | Function | Inclusive number of rental days between two dates |
+| fn_unit_conflict | Function | Says why a machine cannot be used in a period (overlapping rental, maintenance, retired), or NULL if it is free |
+| fn_booking_rental_charge | Function | Base rental charge of a booking: sum of the agreed daily rates × rental days |
+| fn_late_charge | Function | Late fee for returning one booking item on a given date |
+| fn_booking_total_charges | Function | Everything the customer owes for a booking: rental + late + damage charges |
+| fn_booking_amount_received | Function | Total of the completed payments received for a booking |
+| sp_set_business_date | Procedure | Moves the demo "today", e.g. to show a booking becoming overdue |
+| sp_check_availability | Procedure | Lists the machines that are free for every day of a period |
+| sp_create_booking | Procedure | Creates a booking for one or more machines with its deposit, all or nothing, locking each machine row |
+| sp_collect_deposit | Procedure | Collects the full security deposit (PENDING → HELD) |
+| sp_start_rental | Procedure | Hands the machines over (RESERVED → ACTIVE) once the deposit is held |
+| sp_record_payment | Procedure | Records a customer payment dated today and refuses an overpayment |
+| sp_return_equipment | Procedure | Returns one machine of a booking with its late fee and damage charge (partial returns allowed) |
+| sp_settle_deposit | Procedure | Settles the deposit of a completed booking: amount refunded and amount retained |
+| sp_cancel_booking | Procedure | Cancels a RESERVED booking, frees the machines and closes the deposit |
+| sp_schedule_maintenance | Procedure | Plans a maintenance job; refuses if it overlaps a rental or another job |
+| sp_start_maintenance | Procedure | Sends a machine into the workshop today (SCHEDULED → IN_PROGRESS) |
+| sp_complete_maintenance | Procedure | Brings a machine back from the workshop (IN_PROGRESS → COMPLETED) |
+| sp_overdue_report | Procedure | Builds the daily overdue report row by row with a cursor |
+| sp_customer_statement | Procedure | Shows every booking of a customer with its charges, receipts and balance |
+| trg_bookings_bi | BEFORE INSERT on bookings | New booking starts as RESERVED, customer active, start not in the past, length within the maximum |
+| trg_bookings_bu | BEFORE UPDATE on bookings | Valid status changes only, dates frozen, deposit held before hand-over, all machines back before COMPLETED |
+| trg_bookings_ai | AFTER INSERT on bookings | Writes the first status to booking_status_log |
+| trg_bookings_au | AFTER UPDATE on bookings | Writes every status change to booking_status_log |
+| trg_booking_items_bi | BEFORE INSERT on booking_items | Blocks double booking (locks the machine row); booking must be RESERVED; default price |
+| trg_equipment_returns_bi | BEFORE INSERT on equipment_returns | Booking must be ACTIVE, return date valid, late fee as per policy |
+| trg_equipment_returns_ai | AFTER INSERT on equipment_returns | Completes the booking when its last machine is returned |
+| trg_maintenance_bi | BEFORE INSERT on maintenance_records | No overlap with rentals or other jobs; the staff member must be a technician |
+| trg_maintenance_bu | BEFORE UPDATE on maintenance_records | Valid status changes only; overlap checked again when dates change |
+| trg_payments_bi | BEFORE INSERT on payments | No payment on a cancelled booking, no future date, no overpayment |
+| trg_payments_bu | BEFORE UPDATE on payments | Amount and booking frozen, valid status changes, no overpayment on confirmation |
+| trg_security_deposits_bu | BEFORE UPDATE on security_deposits | A settled deposit is final; cannot retain more than is owed |
+
+*Table 36: Functions, stored procedures and triggers of construction_rental_db*

@@ -27,8 +27,8 @@
 --  File   : 01_create_database.sql
 --  Purpose: Create the database, all 14 tables, keys, constraints, indexes
 --  Target : MySQL Server 8.0.16+ (CHECK constraints are enforced from 8.0.16)
---  Team   : Arshpreet Kaur (2510992817), Manan Kochhar (2510993803),
---           Atharv Bains (2510993832) - Chitkara University, DBMS 24CSE0209
+--  Team   : Manan Kochhar (2510993803), Atharv Bains (2510993832),
+--           Arshpreet Kaur (2510992817) - Chitkara University, DBMS 24CSE0209
 -- ---------------------------------------------------------------------
 --  WARNING: this script DROPS and re-creates `construction_rental_db`.
 --  Run it only when you intend a clean (re)install of the project.

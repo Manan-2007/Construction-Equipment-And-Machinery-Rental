@@ -2,7 +2,7 @@
 
 DBMS project (24CSE0209), Chitkara University: a MySQL database that manages construction equipment, machinery availability, rental bookings, customers, rental periods, rental charges, security deposits, maintenance schedules and equipment return records. Built and demonstrated with **MySQL and MySQL Workbench only**; there is no frontend.
 
-**Team:** Arshpreet Kaur (2510992817) · Manan Kochhar (2510993803) · Atharv Bains (2510993832)
+**Team:** Manan Kochhar (2510993803) · Atharv Bains (2510993832) · Arshpreet Kaur (2510992817) · Group 3G3
 
 ![Conceptual ER diagram](diagrams/ER_Diagram_Conceptual_Chen.png)
 
@@ -12,7 +12,7 @@ Everything the assignment asks for is in [`submission/`](submission/):
 
 | # | Required item | File |
 |---|---|---|
-| 1 | Complete project documentation (PDF) | `01_Project_Documentation.pdf` (65 pages, in the format given by the course teacher: Introduction, E-R Diagram, Database Schema, 53 Use Cases, Conclusion, Annexures) |
+| 1 | Complete project documentation (PDF) | `01_Project_Documentation.pdf` (55 pages, in the format given by the course teacher: Introduction, E-R Diagram, Database Schema, 53 Use Cases, Conclusion, Annexures) |
 | 2 | ER diagram | `02_ER_Diagram.pdf` (complete Chen diagram on one landscape page, readable on screen) |
 | 3 | Relational schema | `03_Relational_Schema.pdf` (relational schema, Crow's Foot diagram of all 14 tables, keys) |
 | 4 | Separate data dictionary for every table | `04_Data_Dictionary.pdf` (14 tables) |

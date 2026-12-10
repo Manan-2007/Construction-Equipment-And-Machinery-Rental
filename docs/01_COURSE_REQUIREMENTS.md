@@ -2,7 +2,7 @@
 
 **Course:** Database Management System (24CSE0209), B.E. CSE (AI & ML), Semester 3, Session July–Dec 2026, Chitkara University Institute of Engineering and Technology
 **Project:** Construction Equipment & Machinery Rental Management System
-**Team:** Arshpreet Kaur (2510992817), Manan Kochhar (2510993803), Atharv Bains (2510993832)
+**Team:** Manan Kochhar (2510993803), Atharv Bains (2510993832), Arshpreet Kaur (2510992817), Group 3G3
 
 ---
 
