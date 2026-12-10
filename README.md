@@ -12,9 +12,9 @@ Everything the assignment asks for is in [`submission/`](submission/):
 
 | # | Required item | File |
 |---|---|---|
-| 1 | Complete project documentation (PDF) | `01_Project_Documentation.pdf` (65 pages, university report format: cover, contents, 11 sections, 14 use cases) |
-| 2 | ER diagram | `02_ER_Diagram.pdf` (Chen notation) |
-| 3 | Relational schema | `03_Relational_Schema.pdf` |
+| 1 | Complete project documentation (PDF) | `01_Project_Documentation.pdf` (65 pages, in the format given by the course teacher: Introduction, E-R Diagram, Database Schema, 53 Use Cases, Conclusion, Annexures) |
+| 2 | ER diagram | `02_ER_Diagram.pdf` (complete Chen diagram on one landscape page, readable on screen) |
+| 3 | Relational schema | `03_Relational_Schema.pdf` (relational schema, Crow's Foot diagram of all 14 tables, keys) |
 | 4 | Separate data dictionary for every table | `04_Data_Dictionary.pdf` (14 tables) |
 | 5 | Complete MySQL database creation script | `05_Database_Creation_Script.sql` |
 | 6 | Script with all table definitions and sample data | `06_Table_Definitions_and_Sample_Data.sql` |
@@ -57,7 +57,7 @@ Detailed steps and troubleshooting: [`docs/WORKBENCH_SETUP.md`](docs/WORKBENCH_S
 │   ├── 13_ddl_alter_drop_and_views.sql  ALTER, RENAME, TRUNCATE, DROP; operations on views
 │   ├── 14_integrity_validation_tests.sql 39 integrity tests (valid and invalid inputs)
 │   └── 15_normalization_demo.sql    FD checks, lossless vs lossy decomposition on real data
-├── diagrams/                        ER diagram (Chen) and relational schema diagram (Crow's Foot), PNG + PDF
+├── diagrams/                        ER diagram (Chen) and relational schema diagram (Crow's Foot), vector PDF + PNG
 ├── docs/
 │   ├── PROJECT_DOCUMENTATION.md     main documentation (source of the PDF)
 │   ├── DATA_DICTIONARY.md           one dictionary per table
