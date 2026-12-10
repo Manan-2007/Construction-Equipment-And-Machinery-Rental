@@ -12,7 +12,7 @@ Everything the assignment asks for is in [`submission/`](submission/):
 
 | # | Required item | File |
 |---|---|---|
-| 1 | Complete project documentation (PDF) | `01_Project_Documentation.pdf` (55 pages, in the format given by the course teacher: Introduction, E-R Diagram, Database Schema, 53 Use Cases, Conclusion, Annexures) |
+| 1 | Complete project documentation (PDF) | `01_Project_Documentation.pdf` (55 pages, in the format given by the course teacher: Introduction, E-R Diagram, Database Schema, 53 Use Cases, Conclusion, Annexures); `01_Project_Documentation_Compressed.pdf` is the same 55 pages under 1 MB for online upload |
 | 2 | ER diagram | `02_ER_Diagram.pdf` (complete Chen diagram on one landscape page, readable on screen) |
 | 3 | Relational schema | `03_Relational_Schema.pdf` (relational schema, Crow's Foot diagram of all 14 tables, keys) |
 | 4 | Separate data dictionary for every table | `04_Data_Dictionary.pdf` (14 tables) |
