@@ -12,13 +12,13 @@ Everything the assignment asks for is in [`submission/`](submission/):
 
 | # | Required item | File |
 |---|---|---|
-| 1 | Complete project documentation (PDF) | `01_Project_Documentation.pdf` (65 pages) |
+| 1 | Complete project documentation (PDF) | `01_Project_Documentation.pdf` (65 pages, university report format: cover, contents, 11 sections, 14 use cases) |
 | 2 | ER diagram | `02_ER_Diagram.pdf` (Chen notation) |
 | 3 | Relational schema | `03_Relational_Schema.pdf` |
 | 4 | Separate data dictionary for every table | `04_Data_Dictionary.pdf` (14 tables) |
 | 5 | Complete MySQL database creation script | `05_Database_Creation_Script.sql` |
 | 6 | Script with all table definitions and sample data | `06_Table_Definitions_and_Sample_Data.sql` |
-| 7 | Screenshots of executed SQL queries and outputs | `07_Screenshots/` (53 MySQL Workbench screenshots) |
+| 7 | Screenshots of executed SQL queries and outputs | `07_Screenshots/` (72 MySQL Workbench screenshots, with the SQL of each in `sql/`) |
 | 8 | Data integrity and validation testing evidence | `08_Data_Integrity_Testing.pdf` |
 | 9 | Functional dependencies and normalization (1NF–BCNF) | `09_Normalization_and_Decomposition.pdf` |
 | 10 | Decomposition: lossless join and dependency preservation | included in `09_Normalization_and_Decomposition.pdf` (Sections 8.8–8.9) |
@@ -86,4 +86,4 @@ Executed on the team's MySQL 9.7.1 server with Workbench-style safe-update mode:
 - the 143 automated tests passed;
 - the 41 database health checks passed.
 
-The 53 screenshots were taken in MySQL Workbench while the scripts ran. See [`tests/TEST_RESULTS.md`](tests/TEST_RESULTS.md).
+The 72 screenshots were taken in MySQL Workbench while the scripts ran. See [`tests/TEST_RESULTS.md`](tests/TEST_RESULTS.md).

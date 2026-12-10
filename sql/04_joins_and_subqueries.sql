@@ -3,7 +3,8 @@
 --  Purpose: JOINs (inner, left, right, self, cross, full-outer emulation),
 --           subqueries (scalar, IN, EXISTS, NOT EXISTS, correlated,
 --           derived tables, ANY/ALL) and set operations
---           (UNION, UNION ALL, and the MySQL equivalents of INTERSECT and MINUS)
+--           (UNION, UNION ALL, and the MySQL equivalents of INTERSECT and MINUS),
+--           and relational division (R1)
 --  Read-only: this file never changes data.
 --  Syllabus: Lectures 10-12 (relational algebra), 20-24, Labs 6 & 9
 -- =====================================================================
@@ -428,3 +429,21 @@ LEFT JOIN booking_items bi ON bi.equipment_id = u.equipment_id
 WHERE u.lifecycle_status = 'ACTIVE'
   AND bi.booking_item_id IS NULL
 ORDER BY u.equipment_id;
+
+-- ---------------------------------------------------------------------
+-- R1. Relational DIVISION: categories that have an ACTIVE machine at EVERY depot
+-- Expected: 1 Excavators, 2 Backhoe Loaders, 4 Mobile Cranes, 9 Diesel Generators
+-- Concept : pi(category_id, depot_id)(units JOIN models)  /  pi(depot_id)(depots)
+--           written with a double NOT EXISTS: a category qualifies if there is
+--           no depot at which it has no active machine.
+-- ---------------------------------------------------------------------
+SELECT c.category_id, c.category_name
+FROM equipment_categories c
+WHERE NOT EXISTS (
+    SELECT 1 FROM depots d
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM equipment_units u JOIN equipment_models m ON m.model_id = u.model_id
+        WHERE m.category_id = c.category_id AND u.depot_id = d.depot_id
+          AND u.lifecycle_status = 'ACTIVE'))
+ORDER BY c.category_id;
