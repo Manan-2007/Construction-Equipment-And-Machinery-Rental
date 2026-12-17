@@ -22,7 +22,7 @@ Everything the assignment asks for is in [`submission/`](submission/):
 | 8 | Data integrity and validation testing evidence | `08_Data_Integrity_Testing.pdf` |
 | 9 | Functional dependencies and normalization (1NF–BCNF) | `09_Normalization_and_Decomposition.pdf` |
 | 10 | Decomposition: lossless join and dependency preservation | included in `09_Normalization_and_Decomposition.pdf` (Sections 8.8–8.9) |
-| — | Project presentation | `10_Presentation.pptx` (26 slides with speaker notes) and `10_Presentation.pdf` |
+| — | Project presentation | `10_Presentation.pptx` (16 slides; speaker script for Manan, Atharv and Arshpreet in the notes) and `10_Presentation.pdf` |
 
 The editable source of the documentation is [`docs/PROJECT_DOCUMENTATION.md`](docs/PROJECT_DOCUMENTATION.md).
 
